@@ -1,7 +1,7 @@
 import type { Department } from './catalogue';
 import type { StockInfo } from './stock';
 import type { OrderStatus, SalesChannel } from './orders';
-import type { OverviewPeriod, Permission, StaffRole } from './admin';
+import type { OverviewPeriod, Permission, ShipmentStatus, StaffRole } from './admin';
 
 /** API response shapes shared by the API and both frontends. All prices are integer cents. */
 
@@ -104,6 +104,7 @@ export interface Address {
 }
 
 export interface OrderItem {
+  id: number;
   productSlug: string;
   name: string;
   category: string;
@@ -113,6 +114,19 @@ export interface OrderItem {
   unitPrice: number;
   quantity: number;
   lineTotal: number;
+  /** Units that can still be returned (0 once returned or outside the window). */
+  returnable: number;
+}
+
+export interface OrderReturn {
+  rmaNumber: string;
+  status: 'requested' | 'received' | 'inspected' | 'refunded' | 'rejected';
+  createdAt: string;
+  updatedAt: string;
+  refund: number | null;
+  /** Shown to the customer when a return is rejected. */
+  note: string | null;
+  items: Array<{ name: string; colour: string; size: string; quantity: number; reason: string; unitPrice: number }>;
 }
 
 export interface OrderSummary {
@@ -156,6 +170,7 @@ export interface OrderDetail {
   } | null;
   /** Last day a return can be started, once delivered. */
   returnDeadline: string | null;
+  returns: OrderReturn[];
 }
 
 export interface PlaceOrderResponse {
@@ -345,4 +360,50 @@ export interface CustomerRow {
 export interface CustomerDetail extends CustomerRow {
   addresses: Address[];
   recentOrders: OrderSummary[];
+}
+
+export interface DeliveryRow {
+  trackingNumber: string;
+  carrier: string;
+  orderNumber: string;
+  city: string;
+  status: ShipmentStatus;
+  shippedAt: string;
+  expectedAt: string;
+  deliveredAt: string | null;
+  /** Days past the expected date (still on the way, or delivered late); null when on time. */
+  daysLate: number | null;
+  lastEvent: { description: string; location: string | null; at: string } | null;
+}
+
+export interface DeliveriesResponse extends Paged<DeliveryRow> {
+  byCarrier: Array<{ carrier: string; onTheWay: number; late: number; deliveredOnTime: number; delivered: number }>;
+  statusCounts: Record<ShipmentStatus, number>;
+}
+
+export interface AdminReturnRow {
+  rmaNumber: string;
+  orderNumber: string;
+  customerName: string;
+  createdAt: string;
+  status: OrderReturn['status'];
+  units: number;
+  value: number;
+  reasons: string[];
+}
+
+export interface AdminReturnsResponse extends Paged<AdminReturnRow> {
+  statusCounts: Record<OrderReturn['status'], number>;
+  /** Returned units per reason, last 90 days. */
+  reasons: Array<{ reason: string; units: number }>;
+}
+
+export interface AdminReturnDetail extends OrderReturn {
+  orderNumber: string;
+  orderStatus: OrderStatus;
+  deliveredAt: string | null;
+  customer: { id: number | null; name: string; email: string };
+  allowedTransitions: Array<'received' | 'inspected' | 'refunded' | 'rejected'>;
+  value: number;
+  audit: AuditEntry[];
 }

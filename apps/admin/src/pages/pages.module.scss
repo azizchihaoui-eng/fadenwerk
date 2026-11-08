@@ -750,3 +750,109 @@
     font-size: 15px;
   }
 }
+
+// ---------- Deliveries ----------
+.cellLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--a-line);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  @include fw.focus-ring(var(--a-waid), 2px);
+
+  &[aria-pressed='true'] {
+    font-weight: 700;
+    text-decoration-color: var(--a-waid);
+    text-decoration-thickness: 2px;
+  }
+}
+
+.lateCount {
+  color: var(--a-warning);
+}
+
+.shipStatus {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ship_delivered {
+  color: var(--a-success);
+}
+
+.ship_exception {
+  color: var(--a-danger);
+}
+
+.ship_label_created {
+  color: var(--a-ink-muted);
+}
+
+.scanSelect {
+  min-width: 120px;
+  min-height: 36px;
+  font-size: 13px;
+}
+
+// ---------- Returns ----------
+.returnsTop {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  @include fw.up(lg) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.todoList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  b {
+    display: inline-block;
+    min-width: 2.5ch;
+    font-size: 1.25rem;
+  }
+}
+
+.return_requested {
+  color: var(--a-ink-muted);
+  background: var(--a-bg);
+}
+
+.return_received,
+.return_inspected {
+  color: var(--a-waid);
+  background: var(--a-waid-tint);
+}
+
+.return_refunded {
+  color: var(--a-success);
+  background: color-mix(in srgb, var(--a-success) 12%, transparent);
+}
+
+.return_rejected {
+  color: var(--a-danger);
+  background: color-mix(in srgb, var(--a-danger) 12%, transparent);
+}
+
+.rejected {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.totalsLine {
+  padding-top: 4px;
+  text-align: right;
+}

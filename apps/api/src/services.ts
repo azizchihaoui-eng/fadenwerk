@@ -14,6 +14,10 @@ import { createCustomerRepository } from './admin/customers';
 import { createInventoryRepository } from './admin/inventory';
 import { createAdminOrderRepository } from './admin/orders';
 import { createOverviewRepository } from './admin/overview';
+import { createDeliveryRepository } from './admin/deliveries';
+import { ChatHub } from './chat/hub';
+import { createChatRepository } from './chat/repository';
+import { createReturnService } from './returns/service';
 
 /** All Postgres-backed services, wired once. Used by server.ts and the integration tests. */
 export function createServices(pool: pg.Pool) {
@@ -21,6 +25,7 @@ export function createServices(pool: pg.Pool) {
   const orders = createOrderRepository(pool);
   const addresses = createAddressRepository(pool);
   const audit = createAuditRepository(pool);
+  const adminOrders = createAdminOrderRepository(pool, orders, audit);
   return {
     catalogue,
     carts: createCartRepository(pool),
@@ -32,10 +37,14 @@ export function createServices(pool: pg.Pool) {
     wishlist: createWishlistRepository(pool, catalogue),
     checkout: createCheckoutService(pool),
     forms: createFormsRepository(pool),
+    returns: createReturnService(pool, audit),
+    deliveries: createDeliveryRepository(pool, adminOrders),
+    chats: createChatRepository(pool),
+    hub: new ChatHub(),
     admin: {
       db: pool,
       overview: createOverviewRepository(pool),
-      adminOrders: createAdminOrderRepository(pool, orders, audit),
+      adminOrders,
       inventory: createInventoryRepository(pool),
       customers: createCustomerRepository(pool, orders, addresses),
       audit,

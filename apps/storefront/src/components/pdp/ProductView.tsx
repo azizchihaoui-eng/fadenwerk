@@ -175,6 +175,12 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
     };
   }, []);
 
+  // Tell the chat launcher to move up while the bar is showing, so they don't overlap
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-sticky-bar', showSticky);
+    return () => document.documentElement.removeAttribute('data-sticky-bar');
+  }, [showSticky]);
+
   const addToBag = async () => {
     if (!size) {
       setError('Please choose a size.');

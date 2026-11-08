@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Layers, LayoutGrid, LogOut, Menu, Monitor, Moon, Package, ScrollText, Search, Sun, Users, X, type LucideIcon } from 'lucide-react';
+import { Layers, LayoutGrid, LogOut, Menu, MessageSquare, Monitor, Moon, Package, RotateCcw, ScrollText, Search, Sun, Truck, Users, X, type LucideIcon } from 'lucide-react';
 import type { Permission } from '@fadenwerk/shared';
+import { useChatLive, useUnreadChats } from '@/lib/chat';
 import { ROLE_LABEL, useCan, useSignOut, useStaff } from '@/lib/staff';
 import { useTheme, type Theme } from '@/lib/theme';
 import { cx, SkeletonRows } from './ui';
@@ -10,6 +11,9 @@ import styles from './shell.module.scss';
 const NAV: Array<{ to: string; label: string; icon: LucideIcon; permission: Permission; end?: boolean }> = [
   { to: '/', label: 'Overview', icon: LayoutGrid, permission: 'overview.view', end: true },
   { to: '/orders', label: 'Orders', icon: Package, permission: 'orders.view' },
+  { to: '/deliveries', label: 'Deliveries', icon: Truck, permission: 'deliveries.view' },
+  { to: '/returns', label: 'Returns', icon: RotateCcw, permission: 'returns.view' },
+  { to: '/chat', label: 'Chat', icon: MessageSquare, permission: 'chat.reply' },
   { to: '/inventory', label: 'Inventory', icon: Layers, permission: 'inventory.view' },
   { to: '/customers', label: 'Customers', icon: Users, permission: 'customers.view' },
   { to: '/audit', label: 'Audit log', icon: ScrollText, permission: 'audit.view' },
@@ -23,6 +27,7 @@ const THEMES: Array<{ value: Theme; label: string; icon: LucideIcon }> = [
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const can = useCan();
+  const { data: unread = 0 } = useUnreadChats();
   return (
     <nav aria-label="Back office" className={styles.nav}>
       <ul>
@@ -31,6 +36,14 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
             <NavLink to={item.to} end={item.end} className={({ isActive }) => cx(styles.navLink, isActive && styles.active)} onClick={onNavigate}>
               <item.icon size={18} aria-hidden="true" />
               <span>{item.label}</span>
+              {item.to === '/chat' && unread > 0 ? (
+                <>
+                  <span className={styles.badge} aria-hidden="true">
+                    {unread}
+                  </span>
+                  <span className="visually-hidden">, {unread} unread</span>
+                </>
+              ) : null}
             </NavLink>
           </li>
         ))}
@@ -70,6 +83,14 @@ export function Shell() {
   const drawer = useRef<HTMLDialogElement>(null);
   const location = useLocation();
   const main = useRef<HTMLElement>(null);
+  useChatLive();
+  const { data: unread = 0 } = useUnreadChats();
+
+  // Unread chats show in the tab title too, for staff working in another tab
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, '');
+    document.title = unread > 0 ? `(${unread}) ${base}` : base;
+  }, [unread]);
 
   useEffect(() => {
     const dialog = drawer.current;

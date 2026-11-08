@@ -1,5 +1,8 @@
 import {
+  isWithinReturnWindow,
+  returnableQuantity,
   returnDeadline,
+  type OrderReturn,
   type OrderDetail,
   type OrderStatus,
   type OrderSummary,
@@ -85,10 +88,12 @@ export function createOrderRepository(db: Queryable): OrderRepository {
       const tokenOk = !!access.token && !!order.access_token_hash && hashToken(access.token) === order.access_token_hash;
       if (!owner && !tokenOk && !access.staff) return null; // same answer as "not found": don't reveal that it exists
 
-      const [items, history, shipment, payment] = await Promise.all([
-        db.query<{ slug: string; name: string; category: string; colour: string; hex: string; size: string; unit: number; qty: number }>(
-          `select p.slug, oi.product_name as name, c.slug as category, oi.colour_name as colour, co.hex,
-                  oi.size_label as size, oi.unit_price_cents as unit, oi.quantity as qty
+      const [items, history, shipment, payment, returns] = await Promise.all([
+        db.query<{ id: number; slug: string; name: string; category: string; colour: string; hex: string; size: string; unit: number; qty: number; returned: number }>(
+          `select oi.id, p.slug, oi.product_name as name, c.slug as category, oi.colour_name as colour, co.hex,
+                  oi.size_label as size, oi.unit_price_cents as unit, oi.quantity as qty,
+                  (select coalesce(sum(ri.quantity), 0)::int from return_items ri join returns r on r.id = ri.return_id
+                   where ri.order_item_id = oi.id and r.status <> 'rejected') as returned
            from order_items oi
            join variants v on v.id = oi.variant_id
            join products p on p.id = v.product_id
@@ -123,10 +128,20 @@ export function createOrderRepository(db: Queryable): OrderRepository {
           'select method, card_brand, card_last4 from payments where order_id = $1 order by id limit 1',
           [order.id],
         ),
+        db.query<{ rma_number: string; status: OrderReturn['status']; created_at: Date; updated_at: Date; refund_cents: number | null; note: string | null; items: OrderReturn['items'] }>(
+          `select r.rma_number, r.status, r.created_at, r.updated_at, r.refund_cents, r.note,
+                  (select json_agg(json_build_object('name', oi.product_name, 'colour', oi.colour_name, 'size', oi.size_label,
+                                                     'quantity', ri.quantity, 'reason', ri.reason, 'unitPrice', oi.unit_price_cents) order by ri.id)
+                   from return_items ri join order_items oi on oi.id = ri.order_item_id where ri.return_id = r.id) as items
+           from returns r where r.order_id = $1 order by r.created_at desc`,
+          [order.id],
+        ),
       ]);
 
       const s = shipment.rows[0];
       const p = payment.rows[0];
+      // Business rule: delivered orders can be returned for 30 days, unit by unit
+      const canReturn = order.status === 'delivered' && isWithinReturnWindow(s?.delivered_at ?? null);
       return {
         number: order.number,
         placedAt: order.placed_at.toISOString(),
@@ -139,6 +154,7 @@ export function createOrderRepository(db: Queryable): OrderRepository {
         total: order.total_cents,
         shippingAddress: order.shipping_address,
         items: items.rows.map((i) => ({
+          id: i.id,
           productSlug: i.slug,
           name: i.name,
           category: i.category,
@@ -148,6 +164,7 @@ export function createOrderRepository(db: Queryable): OrderRepository {
           unitPrice: i.unit,
           quantity: i.qty,
           lineTotal: i.unit * i.qty,
+          returnable: canReturn ? returnableQuantity({ quantity: i.qty, alreadyReturned: i.returned }) : 0,
         })),
         history: history.rows.map((h) => ({ status: h.status, at: h.at.toISOString() })),
         shipment: s
@@ -162,6 +179,15 @@ export function createOrderRepository(db: Queryable): OrderRepository {
             }
           : null,
         returnDeadline: s?.delivered_at ? returnDeadline(s.delivered_at).toISOString() : null,
+        returns: returns.rows.map((r) => ({
+          rmaNumber: r.rma_number,
+          status: r.status,
+          createdAt: r.created_at.toISOString(),
+          updatedAt: r.updated_at.toISOString(),
+          refund: r.refund_cents,
+          note: r.note,
+          items: r.items ?? [],
+        })),
       };
     },
   };

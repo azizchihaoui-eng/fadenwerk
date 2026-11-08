@@ -25,6 +25,31 @@ export function describe(entry: AuditEntry) {
           {d.note ? <span className={ui.muted}> · “{d.note}”</span> : null}
         </>
       );
+    case 'return.status_changed':
+      return (
+        <>
+          Moved return <Link to={`/returns/${entry.entityId}`} className="mono">{entry.entityId}</Link> from {d.from} to <b>{d.to}</b>
+          {d.note ? <span className={ui.muted}> · “{d.note}”</span> : null}
+        </>
+      );
+    case 'shipment.scanned':
+      return (
+        <>
+          Scanned parcel <span className="mono">{entry.entityId}</span> as <b>{String(d.status).replace(/_/g, ' ')}</b>
+          {d.order ? (
+            <>
+              {' '}
+              for <Link to={`/orders/${d.order}`} className="mono">{d.order}</Link>
+            </>
+          ) : null}
+        </>
+      );
+    case 'chat.assigned':
+      return <>{d.staffId ? 'Assigned' : 'Unassigned'} chat <Link to={`/chat/${entry.entityId}`}>#{entry.entityId}</Link></>;
+    case 'chat.closed':
+      return <>Closed chat <Link to={`/chat/${entry.entityId}`}>#{entry.entityId}</Link></>;
+    case 'chat.reopened':
+      return <>Reopened chat <Link to={`/chat/${entry.entityId}`}>#{entry.entityId}</Link></>;
     case 'staff.signed_in':
       return <>Signed in</>;
     default:
@@ -76,6 +101,9 @@ export function AuditPage() {
               <option value="">All activity</option>
               <option value="order">Orders</option>
               <option value="variant">Stock</option>
+              <option value="return">Returns</option>
+              <option value="shipment">Deliveries</option>
+              <option value="chat">Chats</option>
               <option value="staff">Sign-ins</option>
             </select>
           </label>

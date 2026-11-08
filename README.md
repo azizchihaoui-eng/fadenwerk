@@ -6,8 +6,8 @@ and audited with [ShopCheck](../shopcheck).
 > **Demo shop.** Fadenwerk is a fictional brand. All products, customers, orders and chats are generated
 > demo data. No real payments, carriers or people.
 
-**Status:** milestone 4 of 6 done (storefront, checkout and accounts, plus the back office).
-Next: deliveries, the returns flow (customer + staff) and live chat.
+**Status:** milestone 5 of 6 done (storefront, checkout, accounts, back office, deliveries, returns and live chat).
+Next: polish, accessibility and responsive QA, Playwright E2E tests and the ShopCheck audit.
 
 **Try it:** sign in as the demo customer `demo@fadenwerk.example` / `fadenwerk-demo` (invented order history), or check out as a
 guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.
@@ -21,12 +21,12 @@ guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000
 | --- | --- |
 | Storefront | Next.js 16 (App Router, server components), React 19, TypeScript, SCSS modules + design tokens, Lucide icons |
 | Back office | Vite 8 + React 19 SPA, React Router 8, TanStack Query 5, SCSS modules, own SVG charts, served by nginx in Docker |
-| API | Node 24, Fastify 5, TypeScript, Zod, PostgreSQL 17 |
+| API | Node 24, Fastify 5, TypeScript, Zod, PostgreSQL 17, WebSockets (`@fastify/websocket`) for live chat |
 | Shared | Zod schemas, business rules and types used by API and frontends; SCSS design tokens |
 | Database | Plain SQL migrations, small migration runner, seeded demo data |
 | Tests | Vitest (unit, integration against Postgres), React Testing Library |
 | Ops | Docker Compose, GitHub Actions |
-| Coming next | Live chat over WebSockets, returns flow, Playwright E2E |
+| Coming next | Playwright E2E, ShopCheck audit |
 
 ```
 apps/
@@ -95,6 +95,13 @@ npm run dev:admin           # http://localhost:5173
   idempotent "Pay" (a double click never creates two orders).
 - **Accounts:** sign up / sign in (argon2id, httpOnly session cookie, rate-limited), order history, order tracking with carrier events,
   address book. Guests get a private order link.
+- **Returns:** "Start a return" on the order page (account or private guest link) while the 30-day window is open: tick items,
+  pick how many and why, see the refund estimate, get an RMA number. The page then tracks the return until it's refunded,
+  and shows the reason if it was rejected.
+- **Live chat:** "Chat with us" button on every page except checkout (it moves above the sticky add-to-bag bar on phones).
+  Works for guests (private httpOnly cookie) and signed-in customers (name, e-mail and the order number from the current page are prefilled).
+  Messages arrive live over a WebSocket with typing and "seen" indicators, an unread badge, reconnects with backoff,
+  and falls back to polling. Writing always goes through plain REST calls.
 - **Forms:** contact (with order number for order questions) and newsletter, validated in the browser and on the server with the same schema.
 - **Images:** generated garment illustrations in each product's colour, in the 3:4 frame photos will use later.
 - Accessible by construction: native `<dialog>` for drawers and sheets, visible focus, live-region announcements,
@@ -102,7 +109,8 @@ npm run dev:admin           # http://localhost:5173
 
 ## Back office
 
-- **Roles:** admin (everything), support (overview, orders, cancelling, customers), warehouse (fulfilling orders, stock).
+- **Roles:** admin (everything); support (overview, orders, cancelling, customers, chat, refunding or rejecting returns);
+  warehouse (fulfilling orders, carrier scans, receiving and inspecting returns, stock).
   The API checks every permission; the app only hides what a role can't use. Staff sign in with their own strict cookie (`fw_staff`).
 - **Overview:** net revenue (after refunds), orders, average order value, conversion (orders ÷ visits) and returns rate. Each is
   compared with the previous period. Also: revenue over time (with the previous period dashed), revenue by channel, return reasons,
@@ -110,6 +118,13 @@ npm run dev:admin           # http://localhost:5173
   The channel colours pass colour-blindness and contrast checks.
 - **Orders:** status tabs with counts, filters and search in the URL, bulk "Mark as packed/shipped", order detail with the status
   thread, carrier events, a printable packing slip, and only the next steps your role may take.
+- **Deliveries:** parcels by carrier and status, late ones flagged with days late, per-carrier on-time rate, and simulated
+  carrier scans (in transit, out for delivery, delivered, problem). "Delivered" completes the order through the normal workflow.
+- **Returns:** RMA queue with status tabs, a return-reasons chart and a to-do list. The detail page shows only the steps your role may take:
+  the warehouse marks the parcel received and inspected, support refunds (goods go back into stock and the money is refunded) or rejects
+  with a reason that the customer sees.
+- **Chat inbox:** open / mine / unassigned / closed, live updates, typing indicator, read receipts, ready-made answers (type `/` in the
+  reply box), assign, close and reopen. Customer details and recent orders sit next to the conversation. Unread count in the nav and the tab title.
 - **Inventory:** stock per SKU as colour × size grids, low-stock and sold-out flags, restock in two clicks.
 - **Customers** with orders, spend and addresses. **Audit log** of every staff change and sign-in.
 - Light by default, dark mode on request; responsive down to phones; pages load on demand.
@@ -137,13 +152,23 @@ npm run dev:admin           # http://localhost:5173
 | `GET /api/v1/admin/orders` · `/:number`, `POST …/:number/status`, `POST …/bulk-status` | Orders and the status workflow |
 | `GET /api/v1/admin/inventory`, `POST …/:sku/restock` | Stock grid and restocking |
 | `GET /api/v1/admin/customers` · `/:id`, `GET /api/v1/admin/audit` | Customers and the audit log |
+| `POST /api/v1/orders/:number/returns` | Start a return `{ items: [{ orderItemId, quantity, reason, comment? }], token? }`. `409` outside the window or for units already returned |
+| `GET /api/v1/admin/returns` · `/:rma`, `POST …/:rma/status` | RMA queue (with reasons breakdown), detail and the return workflow |
+| `GET /api/v1/admin/deliveries`, `POST …/:tracking/scan` | Parcels by carrier and status; simulated carrier scans |
+| `GET /api/v1/chat/conversation`, `POST /api/v1/chat/conversations` · `messages` · `read` | Customer chat (session or `fw_chat` cookie) |
+| `GET /api/v1/admin/chats` · `/unread` · `/:id`, `POST …/:id/messages` · `read` · `assign` · `status` | Staff chat inbox |
+| `WS /api/v1/chat/ws`, `WS /api/v1/admin/chats/ws` | Live chat events: `message`, `typing`, `read`, `conversation`. Origin-checked |
 
 Invalid input gets a `400` with field-level messages. The same Zod schemas validate the storefront's URL state.
 
 ## Business rules (unit-tested)
 
 - **Order workflow:** paid → packed → shipped → delivered → refunded. Cancelling is only allowed before shipping.
-- **Returns:** only for delivered items, within 30 days of delivery. RMA flow: requested → received → inspected → refunded | rejected.
+- **Returns:** only for delivered items, within 30 days of delivery, per item and never more units than were bought (units in a
+  return that wasn't rejected count as used). RMA flow: requested → received → inspected → refunded | rejected; the warehouse
+  handles the parcel, support decides. A refund pays back the item prices (not delivery), puts the units back on hand, and
+  turns a fully returned order into "refunded". A rejection needs a reason.
+- **Chat:** guests only ever see their own conversation (a random token, stored hashed); replying assigns the chat to whoever answered.
 - **Stock:** available = on hand − reserved. "n left" is shown at 3 or fewer. The database refuses negative stock and reservations above stock on hand.
 - **Bag:** never more than is in stock, and at most 10 per line. Lines show a warning if stock drops after adding.
 - **Checkout:** stock is reserved when the order is placed (inside one transaction with row locks), released on cancel. A declined

@@ -2,15 +2,25 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { permissionsFor, type StaffRole, type StaffUser } from '@fadenwerk/shared';
 import { BarList, niceMax } from '@/components/charts';
 import { Shell } from '@/components/Shell';
 import { StatusPill } from '@/components/ui';
 import { change } from '@/lib/format';
 
-function withStaff(role: StaffRole, ui: ReactNode) {
+// The shell opens the live-chat socket; tests don't need a real one
+class FakeSocket {
+  static OPEN = 1;
+  readyState = 0;
+  close() {}
+  send() {}
+}
+beforeAll(() => vi.stubGlobal('WebSocket', FakeSocket));
+
+function withStaff(role: StaffRole, ui: ReactNode, unreadChats = 0) {
   const client = new QueryClient();
+  client.setQueryData(['chats-unread'], { count: unreadChats });
   const user: StaffUser = { id: 1, name: 'Test Person', email: 't@fadenwerk.example', role, permissions: [...permissionsFor(role)] };
   client.setQueryData(['me'], user);
   const router = createMemoryRouter([{ path: '/', element: ui, children: [{ index: true, element: <p>Content</p> }] }]);
@@ -29,18 +39,24 @@ const navLabels = () => {
 describe('Shell navigation by role', () => {
   it('shows admins every section', () => {
     withStaff('admin', <Shell />);
-    expect(navLabels()).toEqual(['Overview', 'Orders', 'Inventory', 'Customers', 'Audit log']);
+    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Inventory', 'Customers', 'Audit log']);
     expect(screen.getByText('Admin')).toBeInTheDocument();
   });
 
-  it('shows the warehouse only orders and inventory', () => {
+  it('shows the warehouse fulfilment: orders, deliveries, returns, inventory, but no chat', () => {
     withStaff('warehouse', <Shell />);
-    expect(navLabels()).toEqual(['Orders', 'Inventory']);
+    expect(navLabels()).toEqual(['Orders', 'Deliveries', 'Returns', 'Inventory']);
   });
 
-  it('shows support the overview, orders and customers', () => {
+  it('shows support the customer-facing sections, including chat', () => {
     withStaff('support', <Shell />);
-    expect(navLabels()).toEqual(['Overview', 'Orders', 'Customers']);
+    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Customers']);
+  });
+
+  it('counts unread chats in the nav, with a text label for screen readers', () => {
+    withStaff('support', <Shell />, 3);
+    const nav = screen.getAllByRole('navigation', { name: 'Back office' })[0]!;
+    expect(within(nav).getByRole('link', { name: 'Chat, 3 unread' })).toBeTruthy();
   });
 
   it('labels the demo data and offers sign-out', () => {

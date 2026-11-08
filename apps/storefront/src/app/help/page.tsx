@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { formatPrice, FREE_SHIPPING_THRESHOLD_CENTS, RETURN_WINDOW_DAYS, STANDARD_SHIPPING_CENTS } from '@fadenwerk/shared';
 import { cx } from '@/components/ui/Button';
+import { OpenChatButton } from '@/components/chat/OpenChatButton';
 import { ContactForm } from '@/components/forms/ContactForm';
 import { LINES } from '@/lib/site';
 import styles from '@/components/content/content.module.scss';
@@ -99,10 +100,16 @@ export default function HelpPage() {
 
         <section id="contact" aria-labelledby="contact-title">
           <h2 id="contact-title">Contact</h2>
-          <p>Our support team answers Monday to Saturday, 8:00–20:00, usually within one working day. Include your order number if your question is about an order.</p>
+          <p>
+            The quickest way to reach us is the live chat: Monday to Saturday, 8:00–20:00, usually within minutes. Or write to us below and
+            we answer within one working day. Include your order number if your question is about an order.
+          </p>
+          <div>
+            <OpenChatButton />
+          </div>
           <ContactForm />
           <p className={styles.notice}>
-            Fadenwerk is a portfolio project: messages are stored, but not answered by a real team. The live chat arrives in a later release.
+            Fadenwerk is a portfolio project: messages are stored and chats are answered from this project’s back office, not by a real support team.
           </p>
         </section>
       </div>

@@ -8,6 +8,10 @@ import { LoginPage } from '@/pages/LoginPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/StatusPages';
 
 // Each page is its own chunk, loaded when first opened
+const ChatPage = lazy(() => import('@/pages/ChatPage').then((m) => ({ default: m.ChatPage })));
+const DeliveriesPage = lazy(() => import('@/pages/DeliveriesPage').then((m) => ({ default: m.DeliveriesPage })));
+const ReturnPage = lazy(() => import('@/pages/ReturnsPage').then((m) => ({ default: m.ReturnPage })));
+const ReturnsPage = lazy(() => import('@/pages/ReturnsPage').then((m) => ({ default: m.ReturnsPage })));
 const AuditPage = lazy(() => import('@/pages/AuditPage').then((m) => ({ default: m.AuditPage })));
 const CustomerPage = lazy(() => import('@/pages/CustomersPage').then((m) => ({ default: m.CustomerPage })));
 const CustomersPage = lazy(() => import('@/pages/CustomersPage').then((m) => ({ default: m.CustomersPage })));
@@ -50,6 +54,11 @@ export const router = createBrowserRouter([
           { index: true, element: <Home /> },
           { path: 'orders', element: <Allow permission="orders.view"><OrdersPage /></Allow> },
           { path: 'orders/:number', element: <Allow permission="orders.view"><OrderPage /></Allow> },
+          { path: 'deliveries', element: <Allow permission="deliveries.view"><DeliveriesPage /></Allow> },
+          { path: 'returns', element: <Allow permission="returns.view"><ReturnsPage /></Allow> },
+          { path: 'returns/:rma', element: <Allow permission="returns.view"><ReturnPage /></Allow> },
+          { path: 'chat', element: <Allow permission="chat.reply"><ChatPage /></Allow> },
+          { path: 'chat/:id', element: <Allow permission="chat.reply"><ChatPage /></Allow> },
           { path: 'inventory', element: <Allow permission="inventory.view"><InventoryPage /></Allow> },
           { path: 'customers', element: <Allow permission="customers.view"><CustomersPage /></Allow> },
           { path: 'customers/:id', element: <Allow permission="customers.view"><CustomerPage /></Allow> },

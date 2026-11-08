@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// ws: true also forwards the chat WebSocket (/api/v1/admin/chats/ws)
+const apiProxy = { '/api': { target: process.env.API_URL ?? 'http://localhost:4000', ws: true } };
 
 export default defineConfig({
   plugins: [react()],
@@ -20,11 +22,11 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Same origin for the browser, so the httpOnly staff cookie just works
-    proxy: { '/api': process.env.API_URL ?? 'http://localhost:4000' },
+    proxy: apiProxy,
   },
   preview: {
     port: 5173,
-    proxy: { '/api': process.env.API_URL ?? 'http://localhost:4000' },
+    proxy: apiProxy,
   },
   test: {
     environment: 'jsdom',

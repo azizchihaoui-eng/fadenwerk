@@ -281,7 +281,8 @@
     font-size: 1.0625rem;
   }
 
-  p {
+  // Icon + text rows; only the card's own paragraphs, not those of nested components
+  > p {
     display: flex;
     gap: 8px;
     align-items: flex-start;
@@ -369,6 +370,13 @@
   padding-top: 16px;
   border-top: 1px solid var(--c-line);
   font-size: 14px;
+
+  > p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
 }
 
 .events {

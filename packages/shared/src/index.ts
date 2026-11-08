@@ -8,4 +8,5 @@ export * from './account';
 export * from './checkout';
 export * from './forms';
 export * from './admin';
+export * from './chat';
 export * from './types';

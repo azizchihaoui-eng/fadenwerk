@@ -64,3 +64,42 @@ describe('admin order filters', () => {
     expect(adminOrdersQuerySchema.safeParse({ status: 'lost' }).success).toBe(false);
   });
 });
+
+describe('returns and chat rules', () => {
+  it('lets the warehouse receive and inspect, and support refund or reject', async () => {
+    const { can, permissionForReturnTransition } = await import('../src');
+    expect(permissionForReturnTransition('received')).toBe('returns.handle');
+    expect(permissionForReturnTransition('refunded')).toBe('returns.decide');
+    expect(can('warehouse', 'returns.handle')).toBe(true);
+    expect(can('warehouse', 'returns.decide')).toBe(false);
+    expect(can('support', 'returns.decide')).toBe(true);
+    expect(can('support', 'returns.handle')).toBe(false);
+    expect(can('support', 'chat.reply')).toBe(true);
+    expect(can('warehouse', 'chat.reply')).toBe(false);
+  });
+
+  it('counts returnable units and refunds the price paid, not delivery', async () => {
+    const { returnableQuantity, refundAmount } = await import('../src');
+    expect(returnableQuantity({ quantity: 2, alreadyReturned: 0 })).toBe(2);
+    expect(returnableQuantity({ quantity: 2, alreadyReturned: 2 })).toBe(0);
+    expect(returnableQuantity({ quantity: 1, alreadyReturned: 3 })).toBe(0);
+    expect(refundAmount([{ unitPrice: 5900, quantity: 2 }, { unitPrice: 3200, quantity: 1 }])).toBe(15000);
+  });
+
+  it('asks for a reason when rejecting a return', async () => {
+    const { returnStatusChangeSchema } = await import('../src');
+    expect(returnStatusChangeSchema.safeParse({ to: 'rejected' }).success).toBe(false);
+    expect(returnStatusChangeSchema.safeParse({ to: 'rejected', note: 'Worn, tags removed' }).success).toBe(true);
+    expect(returnStatusChangeSchema.safeParse({ to: 'received' }).success).toBe(true);
+  });
+
+  it('validates a return request and a chat start', async () => {
+    const { returnRequestSchema, startChatSchema } = await import('../src');
+    expect(returnRequestSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(returnRequestSchema.safeParse({ items: [{ orderItemId: 1, quantity: 1, reason: 'too_small' }] }).success).toBe(true);
+    expect(returnRequestSchema.safeParse({ items: [{ orderItemId: 1, quantity: 1, reason: 'bored' }] }).success).toBe(false);
+    const chat = startChatSchema.parse({ name: 'Lena', email: '', orderNumber: ' fw-10001 ', message: 'Hi!' });
+    expect(chat).toMatchObject({ name: 'Lena', email: undefined, orderNumber: 'FW-10001' });
+    expect(startChatSchema.safeParse({ name: 'Lena', message: '   ' }).success).toBe(false);
+  });
+});

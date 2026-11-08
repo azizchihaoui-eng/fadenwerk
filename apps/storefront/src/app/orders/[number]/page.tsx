@@ -17,7 +17,7 @@ export default async function GuestOrderPage({ params, searchParams }: {
   if (!order) notFound();
   return (
     <div className={cx('container', styles.page)}>
-      <OrderView order={order} />
+      <OrderView order={order} token={token} />
     </div>
   );
 }

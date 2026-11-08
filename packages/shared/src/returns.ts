@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export const RETURN_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -50,3 +52,30 @@ const RETURN_TRANSITIONS: Record<ReturnStatus, readonly ReturnStatus[]> = {
 export function canTransitionReturn(from: ReturnStatus, to: ReturnStatus): boolean {
   return RETURN_TRANSITIONS[from].includes(to);
 }
+
+/** How many units of an order line can still be returned (units in a return that wasn't rejected count as used). */
+export function returnableQuantity(item: { quantity: number; alreadyReturned: number }): number {
+  return Math.max(0, item.quantity - item.alreadyReturned);
+}
+
+/** Refund for a return: the price paid for the returned units. Delivery costs are not refunded. */
+export function refundAmount(items: ReadonlyArray<{ unitPrice: number; quantity: number }>): number {
+  return items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+}
+
+export const returnRequestSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        orderItemId: z.number().int().positive(),
+        quantity: z.number().int().min(1).max(10),
+        reason: z.enum(RETURN_REASONS, { error: 'Please choose a reason.' }),
+        comment: z.string().trim().max(500).optional(),
+      }),
+    )
+    .min(1, { error: 'Choose at least one item to return.' })
+    .max(50),
+  /** Guests prove the order is theirs with the token from their order link. */
+  token: z.string().max(100).optional(),
+});
+export type ReturnRequestInput = z.infer<typeof returnRequestSchema>;

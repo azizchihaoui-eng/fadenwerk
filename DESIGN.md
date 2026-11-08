@@ -215,8 +215,8 @@ Paid → Packed → Shipped → Delivered, with the carrier events listed under 
 a reason for each item, then a confirmation step.
 
 **Live chat widget:** a bottom-right ink pill "Chat with us" (respects safe-area insets) opens a 380×560 panel
-(full screen on mobile). The header shows the staff name/avatar and "Usually replies in 2 min". If there's an order number, it appears as
-a care label. Messages show a typing indicator and announce new ones via `aria-live="polite"`. The panel never covers the "Add to bag" button
+(full screen on mobile; on phones the launcher is icon-only). The ink header shows opening hours, "usually replies within minutes" and a
+green dot while the socket is live. Staff replies carry the agent's first name. The order number from the current page is prefilled. Messages show a typing indicator and announce new ones via `aria-live="polite"`. The panel never covers the "Add to bag" button
 on mobile (it sits above the sticky bar).
 
 ---
@@ -254,7 +254,7 @@ shown. Restock is done inline (a number field + save). Low stock (≤ 3) is flag
 
 **Chat inbox:** three panes. The list shows filters (Open / Mine / Unassigned) and unread dots. The conversation pane has canned answers via `/`.
 The customer context pane shows the customer, their recent orders and returns, and a link to their profile. It switches to
-single-pane navigation on mobile.
+single-pane navigation on mobile. As built: three panes from 1440px, list + conversation from 1024px; the open conversation is marked with the thread.
 
 ---
 

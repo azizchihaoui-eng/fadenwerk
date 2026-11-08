@@ -1,5 +1,6 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import cookie from '@fastify/cookie';
+import websocket from '@fastify/websocket';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import { ZodError } from 'zod';
@@ -23,6 +24,12 @@ import { cartRoutes } from './routes/cart';
 import { catalogueRoutes } from './routes/catalogue';
 import { checkoutRoutes } from './routes/checkout';
 import { formRoutes } from './routes/forms';
+import type { ChatHub } from './chat/hub';
+import type { ChatRepository } from './chat/repository';
+import type { DeliveryRepository } from './admin/deliveries';
+import type { ReturnService } from './returns/service';
+import { chatRoutes } from './routes/chat';
+import { returnRoutes } from './routes/returns';
 
 export interface AppDeps {
   catalogue: CatalogueRepository;
@@ -39,6 +46,10 @@ export interface AppDeps {
   forms?: FormsRepository;
   /** Back office. Optional like the others; server.ts passes it. */
   admin?: Omit<AdminDeps, 'secureCookies' | 'users' | 'sessions'>;
+  returns?: ReturnService;
+  deliveries?: DeliveryRepository;
+  chats?: ChatRepository;
+  hub?: ChatHub;
   /** Set the Secure flag on cookies (true behind HTTPS). */
   secureCookies?: boolean;
   logger?: FastifyServerOptions['logger'];
@@ -57,8 +68,10 @@ export async function buildApp(deps: AppDeps) {
   const secureCookies = deps.secureCookies ?? false;
 
   await app.register(cookie);
+  await app.register(websocket, { options: { maxPayload: 16 * 1024 } });
   await app.register(cors, { origin: deps.corsOrigins, credentials: true, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] });
-  await app.register(rateLimit, { max: deps.rateLimit ?? 300, timeWindow: '1 minute' });
+  // Key by client IP; injected test sockets have none, so fall back to one shared bucket
+  await app.register(rateLimit, { max: deps.rateLimit ?? 300, timeWindow: '1 minute', keyGenerator: (request) => request.ip ?? 'unknown' });
 
   // CSRF: cookies are SameSite=Lax and bodies must be JSON; on top, writes from a foreign origin are refused.
   app.addHook('onRequest', async (request) => {
@@ -116,6 +129,10 @@ export async function buildApp(deps: AppDeps) {
   }
   if (deps.checkout) await app.register(checkoutRoutes, { prefix, checkout: deps.checkout });
   if (deps.forms) await app.register(formRoutes, { prefix, forms: deps.forms });
+  if (deps.returns && deps.deliveries) await app.register(returnRoutes, { prefix, returns: deps.returns, deliveries: deps.deliveries });
+  if (deps.chats && deps.hub && deps.admin) {
+    await app.register(chatRoutes, { prefix, chats: deps.chats, hub: deps.hub, db: deps.admin.db, corsOrigins: deps.corsOrigins, secureCookies });
+  }
   if (deps.admin && deps.users && deps.sessions) {
     await app.register(adminRoutes, { prefix, ...deps.admin, users: deps.users, sessions: deps.sessions, secureCookies });
   }

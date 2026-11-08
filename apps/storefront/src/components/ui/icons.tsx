@@ -17,6 +17,7 @@ import {
   RotateCcw,
   Ruler,
   Search,
+  SendHorizontal,
   ShoppingBag,
   SlidersHorizontal,
   Star,
@@ -52,6 +53,7 @@ export const PlusIcon = make(Plus);
 export const ReturnIcon = make(RotateCcw);
 export const RulerIcon = make(Ruler);
 export const SearchIcon = make(Search);
+export const SendIcon = make(SendHorizontal);
 export const BagIcon = make(ShoppingBag);
 export const FilterIcon = make(SlidersHorizontal);
 export const StarIcon = make(Star);

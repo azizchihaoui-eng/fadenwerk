@@ -16,14 +16,20 @@ export const PERMISSIONS = [
   'inventory.restock',
   'customers.view',
   'audit.view',
+  'deliveries.view',
+  'deliveries.scan', // record simulated carrier scans
+  'returns.view',
+  'returns.handle', // parcel received, goods inspected (warehouse)
+  'returns.decide', // refund or reject (support)
+  'chat.reply',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** What each role may do. The API enforces this; the admin app only hides what you can't use. */
 const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   admin: PERMISSIONS,
-  support: ['overview.view', 'orders.view', 'orders.cancel', 'customers.view'],
-  warehouse: ['orders.view', 'orders.fulfil', 'inventory.view', 'inventory.restock'],
+  support: ['overview.view', 'orders.view', 'orders.cancel', 'customers.view', 'deliveries.view', 'returns.view', 'returns.decide', 'chat.reply'],
+  warehouse: ['orders.view', 'orders.fulfil', 'inventory.view', 'inventory.restock', 'deliveries.view', 'deliveries.scan', 'returns.view', 'returns.handle'],
 };
 
 export function isStaffRole(role: string): role is StaffRole {
@@ -42,6 +48,13 @@ export function permissionsFor(role: StaffRole): readonly Permission[] {
 export function permissionForTransition(to: OrderStatus): Permission | null {
   if (to === 'packed' || to === 'shipped' || to === 'delivered') return 'orders.fulfil';
   if (to === 'cancelled') return 'orders.cancel';
+  return null;
+}
+
+/** Who may move a return to the next step: the warehouse checks parcels, support decides on money. */
+export function permissionForReturnTransition(to: string): Permission | null {
+  if (to === 'received' || to === 'inspected') return 'returns.handle';
+  if (to === 'refunded' || to === 'rejected') return 'returns.decide';
   return null;
 }
 
@@ -130,7 +143,50 @@ export const customersQuerySchema = z.object({
 });
 export type CustomersQuery = z.infer<typeof customersQuerySchema>;
 
+export const SHIPMENT_STATUSES = ['label_created', 'in_transit', 'out_for_delivery', 'delivered', 'exception'] as const;
+export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+
+export const deliveriesQuerySchema = z.object({
+  status: z.enum(SHIPMENT_STATUSES).optional(),
+  carrier: z.string().trim().max(40).optional(),
+  late: z.enum(['true']).optional().transform((v) => v === 'true'),
+  q: z.string().trim().max(60).optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(10).max(100).default(25),
+});
+export type DeliveriesQuery = z.infer<typeof deliveriesQuerySchema>;
+
+/** A simulated carrier scan (no real carrier integration in v1). */
+export const scanSchema = z.object({
+  status: z.enum(['in_transit', 'out_for_delivery', 'delivered', 'exception']),
+  description: z.string().trim().max(120).optional(),
+});
+
+export const RETURN_STEP_STATUSES = ['requested', 'received', 'inspected', 'refunded', 'rejected'] as const;
+
+export const adminReturnsQuerySchema = z.object({
+  status: z.enum(RETURN_STEP_STATUSES).optional(),
+  q: z.string().trim().max(60).optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  pageSize: z.coerce.number().int().min(10).max(100).default(25),
+});
+export type AdminReturnsQuery = z.infer<typeof adminReturnsQuerySchema>;
+
+export const returnStatusChangeSchema = z
+  .object({
+    to: z.enum(['received', 'inspected', 'refunded', 'rejected']),
+    note: z.string().trim().max(500).optional(),
+  })
+  .refine((v) => v.to !== 'rejected' || (v.note?.length ?? 0) >= 5, {
+    error: 'Please say why the return is rejected (the customer is told).',
+    path: ['note'],
+  });
+
+export const CHAT_FILTERS = ['open', 'mine', 'unassigned', 'closed'] as const;
+export type ChatFilter = (typeof CHAT_FILTERS)[number];
+export const chatListQuerySchema = z.object({ filter: z.enum(CHAT_FILTERS).default('open') });
+
 export const auditQuerySchema = z.object({
-  entity: z.enum(['order', 'variant', 'staff']).optional(),
+  entity: z.enum(['order', 'variant', 'staff', 'return', 'shipment', 'chat']).optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });

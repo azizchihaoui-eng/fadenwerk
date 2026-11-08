@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { ChatWidget } from '@/components/chat/ChatWidget';
 import { CheckoutHeader } from '@/components/checkout/CheckoutHeader';
 
 /**
@@ -17,6 +18,7 @@ export function Chrome({ header, footer, children }: { header: ReactNode; footer
         {children}
       </main>
       {checkout ? null : footer}
+      <ChatWidget />
     </>
   );
 }
