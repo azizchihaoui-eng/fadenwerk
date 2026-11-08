@@ -21,7 +21,7 @@
   padding: 10px 16px;
   border-radius: var(--radius);
   background: var(--a-waid);
-  color: #ffffff;
+  color: var(--a-bg); // dark text on the light dark-mode blue, light text in light mode
   font-weight: 600;
 
   &:focus {
@@ -140,7 +140,7 @@
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--a-waid);
-  color: #fff;
+  color: var(--a-bg);
   font-size: 11px;
   font-weight: 700;
   line-height: 18px;

@@ -517,5 +517,95 @@
         }
       ]
     }
+  ],
+  "Merino crew tee": [
+    {
+      "colour": "grey-melange",
+      "photos": [
+        {
+          "id": "fRYiPM3mNXQ",
+          "image": "https://images.unsplash.com/photo-1737094540214-261561588b89?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc5Njg3fA&ixlib=rb-4.1.0",
+          "alt": "Merino crew tee in grey melange, front and back laid flat",
+          "photographer": "Maria Kovalets",
+          "photographerUrl": "https://unsplash.com/@marylooo?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-gray-t-shirts-on-a-white-background-fRYiPM3mNXQ?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Loopback sweatshirt": [
+    {
+      "colour": "white",
+      "photos": [
+        {
+          "id": "7cERndkOyDw",
+          "image": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc5Njg4fA&ixlib=rb-4.1.0",
+          "alt": "Loopback sweatshirt in white with ribbed cuffs and hem, laid flat",
+          "photographer": "Mediamodifier",
+          "photographerUrl": "https://unsplash.com/@mediamodifier?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/white-crew-neck-long-sleeve-shirt-7cERndkOyDw?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Cashmere-blend turtleneck": [
+    {
+      "colour": "ecru",
+      "photos": [
+        {
+          "id": "m2chM9O-ZHs",
+          "image": "https://images.unsplash.com/photo-1687275161342-8699c61e4364?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc5Njg4fA&ixlib=rb-4.1.0",
+          "alt": "Cashmere-blend turtleneck in ecru rib knit, held up on a hanger",
+          "photographer": "Ihor Rapita",
+          "photographerUrl": "https://unsplash.com/@rapitaihor?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-white-sweater-hanging-on-a-clothes-rack-m2chM9O-ZHs?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Unstructured linen blazer": [
+    {
+      "colour": "oat",
+      "photos": [
+        {
+          "id": "9Pspyy5lEMw",
+          "image": "https://images.unsplash.com/photo-1691053318576-4bf08315e877?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc5Njg5fA&ixlib=rb-4.1.0",
+          "alt": "Unstructured linen blazer in oat, folded flat",
+          "photographer": "tian dayong",
+          "photographerUrl": "https://unsplash.com/@tonnnyj?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-glasses-a-ball-of-yarn-a-pair-of-sunglasses-and-9Pspyy5lEMw?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Ribbed socks, 3-pack": [
+    {
+      "colour": "ochre",
+      "photos": [
+        {
+          "id": "Xd_YG4iJLUo",
+          "image": "https://images.unsplash.com/photo-1640025867572-f6b3a8410c81?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc5Njg5fA&ixlib=rb-4.1.0",
+          "alt": "Ribbed socks in ochre, laid flat",
+          "photographer": "NIKHIL",
+          "photographerUrl": "https://unsplash.com/@vinikhill?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-socks-laying-on-top-of-a-yellow-surface-Xd_YG4iJLUo?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Leather card holder": [
+    {
+      "colour": "cognac",
+      "photos": [
+        {
+          "id": "rhP8U-86GZA",
+          "image": "https://images.unsplash.com/photo-1628483211662-9bcc692c46dc?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc5Njg5fA&ixlib=rb-4.1.0",
+          "alt": "Leather card holder in cognac with saddle stitching, on a workbench",
+          "photographer": "Konstantin Evdokimov",
+          "photographerUrl": "https://unsplash.com/@constantinevdokimov?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-leather-wallet-a-comb-thread-and-scissors-on-a-table-rhP8U-86GZA?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
   ]
 }

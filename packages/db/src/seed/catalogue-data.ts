@@ -72,6 +72,8 @@ export const COLOURS = [
   { slug: 'grey-melange', name: 'Grey melange', hex: '#a7a9ac', code: 'GRY' },
   { slug: 'charcoal', name: 'Charcoal', hex: '#4a4c52', code: 'CHA' },
   { slug: 'black', name: 'Black', hex: '#1e1f24', code: 'BLK' },
+  // Added last so earlier colour ids stay the same; no random palette uses it
+  { slug: 'ochre', name: 'Ochre', hex: '#d39a2c', code: 'OCH' },
 ] as const;
 export type ColourSlug = (typeof COLOURS)[number]['slug'];
 
