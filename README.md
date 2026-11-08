@@ -6,27 +6,32 @@ and audited with [ShopCheck](../shopcheck).
 > **Demo shop.** Fadenwerk is a fictional brand. All products, customers, orders and chats are generated
 > demo data. No real payments, carriers or people.
 
-**Status:** milestone 3 of 6 done (storefront, checkout, accounts, order tracking, forms).
-Next: the back office (admin login with roles, overview, orders, inventory).
+**Status:** milestone 4 of 6 done (storefront, checkout and accounts, plus the back office).
+Next: deliveries, the returns flow (customer + staff) and live chat.
 
 **Try it:** sign in as the demo customer `demo@fadenwerk.example` / `fadenwerk-demo` (invented order history), or check out as a
-guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
+guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.
+
+**Back office:** http://localhost:5173, password `fadenwerk-staff` for `mara@` (admin), `tobias@` / `ayla@` (support) and
+`jan@` (warehouse) `…@fadenwerk.example`. Each role sees and may do different things. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
 
 ## Stack
 
 | Part | Tech |
 | --- | --- |
 | Storefront | Next.js 16 (App Router, server components), React 19, TypeScript, SCSS modules + design tokens, Lucide icons |
+| Back office | Vite 8 + React 19 SPA, React Router 8, TanStack Query 5, SCSS modules, own SVG charts, served by nginx in Docker |
 | API | Node 24, Fastify 5, TypeScript, Zod, PostgreSQL 17 |
 | Shared | Zod schemas, business rules and types used by API and frontends; SCSS design tokens |
 | Database | Plain SQL migrations, small migration runner, seeded demo data |
 | Tests | Vitest (unit, integration against Postgres), React Testing Library |
 | Ops | Docker Compose, GitHub Actions |
-| Coming next | Vite + React admin (TanStack Query), live chat over WebSockets, Playwright E2E |
+| Coming next | Live chat over WebSockets, returns flow, Playwright E2E |
 
 ```
 apps/
   storefront/     Next.js shop (what customers see)
+  admin/          Back office SPA (what the shop team uses)
   api/            Fastify REST API
 packages/
   shared/         Zod schemas, business rules (order workflow, returns, stock, bag), types, design tokens
@@ -38,11 +43,11 @@ packages/
 ### Everything in Docker
 
 ```bash
-docker compose up -d --build   # db (port 5433), api (4000), storefront (3000)
+docker compose up -d --build   # db (5433), api (4000), storefront (3000), admin (5173)
 npm install && npm run db:seed # once: generate the demo data
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000 (shop) and http://localhost:5173 (back office).
 
 ### Local development
 
@@ -55,6 +60,7 @@ npm run db:up               # Postgres in Docker on port 5433
 npm run db:seed             # migrate + generate ~120 products and 6 months of orders
 npm run dev:api             # http://localhost:4000/api/v1/health
 npm run dev:storefront      # http://localhost:3000
+npm run dev:admin           # http://localhost:5173
 ```
 
 ### Useful scripts
@@ -94,6 +100,20 @@ npm run dev:storefront      # http://localhost:3000
 - Accessible by construction: native `<dialog>` for drawers and sheets, visible focus, live-region announcements,
   44px targets, `prefers-reduced-motion`. Checked at 375/768/1024/1440 with no horizontal scroll.
 
+## Back office
+
+- **Roles:** admin (everything), support (overview, orders, cancelling, customers), warehouse (fulfilling orders, stock).
+  The API checks every permission; the app only hides what a role can't use. Staff sign in with their own strict cookie (`fw_staff`).
+- **Overview:** net revenue (after refunds), orders, average order value, conversion (orders ÷ visits) and returns rate. Each is
+  compared with the previous period. Also: revenue over time (with the previous period dashed), revenue by channel, return reasons,
+  and lists of what to fulfil, what's running low and which parcels are late. Every chart has a text summary and a table view.
+  The channel colours pass colour-blindness and contrast checks.
+- **Orders:** status tabs with counts, filters and search in the URL, bulk "Mark as packed/shipped", order detail with the status
+  thread, carrier events, a printable packing slip, and only the next steps your role may take.
+- **Inventory:** stock per SKU as colour × size grids, low-stock and sold-out flags, restock in two clicks.
+- **Customers** with orders, spend and addresses. **Audit log** of every staff change and sign-in.
+- Light by default, dark mode on request; responsive down to phones; pages load on demand.
+
 ## API (v1)
 
 | Endpoint | Description |
@@ -112,6 +132,11 @@ npm run dev:storefront      # http://localhost:3000
 | `GET /api/v1/orders/:number` | Order detail for its owner, or for a guest with `?token=` |
 | `GET /api/v1/account/orders` · `addresses` · `wishlist` | Account data (signed in) |
 | `POST /api/v1/forms/contact` · `newsletter` | Forms (rate-limited) |
+| `POST /api/v1/admin/auth/login` · `logout`, `GET …/me` | Staff sign-in (separate cookie, strict SameSite) |
+| `GET /api/v1/admin/overview?period=` | KPIs with previous period, series, channels, return reasons, alerts |
+| `GET /api/v1/admin/orders` · `/:number`, `POST …/:number/status`, `POST …/bulk-status` | Orders and the status workflow |
+| `GET /api/v1/admin/inventory`, `POST …/:sku/restock` | Stock grid and restocking |
+| `GET /api/v1/admin/customers` · `/:id`, `GET /api/v1/admin/audit` | Customers and the audit log |
 
 Invalid input gets a `400` with field-level messages. The same Zod schemas validate the storefront's URL state.
 
@@ -126,7 +151,10 @@ Invalid input gets a `400` with field-level messages. The same Zod schemas valid
 - **Security:** argon2id passwords, session tokens stored only as SHA-256 hashes, no account claiming without verification,
   same message for unknown e-mail and wrong password, cross-origin writes refused, only brand and last 4 digits of a card are kept.
 - **Delivery:** free from €60, otherwise €4.95.
-- **Revenue:** cancelled and refunded orders don't count.
+- **Revenue:** cancelled and refunded orders don't count; partial refunds from returns are subtracted.
+- **Stock movements:** shipping takes units out of on-hand and reserved together; cancelling before shipping releases the
+  reservation and refunds the payment. Each status change is one transaction with a row lock, history and an audit entry.
+- **Permissions:** what each role may do is one table in `packages/shared/src/admin.ts`, used by the API and the app.
 
 ## Demo data
 

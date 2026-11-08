@@ -76,8 +76,9 @@ muted price + a blue `−30 %` care label. No red for sale prices.
 | `--a-success` / `warning` / `danger` | `#1E7A4C` / `#9A5B00` / `#B42318` | `#4CC38A` / `#E2A33B` / `#F07167` |
 
 **Channel colours** (charts only; always paired with a direct label):
-Web `#2E45C8` · Mobile web `#7F92EA` · Marketplace `#B7791F` · Social `#1F8A70`.
-Validate with the dataviz skill when building the charts.
+Light: Web `#2E45C8` · Mobile web `#6F84E0` · Marketplace `#B7791F` · Social `#1F8A70`.
+Dark: Web `#7B8AF2` · Mobile web `#3F51C0` · Marketplace `#BC8230` · Social `#33A283`.
+Both validated with the dataviz palette checks (lightness band, CVD separation, normal-vision floor, contrast).
 
 ### 3.3 Typography
 

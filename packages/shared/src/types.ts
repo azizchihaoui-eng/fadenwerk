@@ -1,6 +1,7 @@
 import type { Department } from './catalogue';
 import type { StockInfo } from './stock';
-import type { OrderStatus } from './orders';
+import type { OrderStatus, SalesChannel } from './orders';
+import type { OverviewPeriod, Permission, StaffRole } from './admin';
 
 /** API response shapes shared by the API and both frontends. All prices are integer cents. */
 
@@ -233,4 +234,115 @@ export interface SuggestResponse {
   products: Array<Pick<ProductCard, 'slug' | 'name' | 'category' | 'price' | 'compareAt' | 'image' | 'colours'>>;
   categories: Array<{ slug: string; name: string; productCount: number }>;
   terms: string[];
+}
+
+// ---------- Back office ----------
+
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+}
+
+export interface StaffUser {
+  id: number;
+  name: string;
+  email: string;
+  role: StaffRole;
+  permissions: Permission[];
+}
+
+/** A number for the chosen period and the same-length period before it. */
+export interface Kpi {
+  value: number;
+  previous: number;
+}
+
+export interface OverviewResponse {
+  period: OverviewPeriod;
+  range: { from: string; to: string };
+  kpis: { revenue: Kpi; orders: Kpi; aov: Kpi; conversion: Kpi; returnsRate: Kpi };
+  /** One point per day (per hour for "today"); `previous` is the matching point of the previous period. */
+  series: Array<{ t: string; revenue: number; previous: number }>;
+  byChannel: Array<{ channel: SalesChannel; revenue: number; orders: number; share: number }>;
+  returnReasons: Array<{ reason: string; count: number }>;
+  lowStock: Array<{ sku: string; product: string; slug: string; colour: string; size: string; available: number }>;
+  lateDeliveries: Array<{ number: string; carrier: string; expectedAt: string; daysLate: number }>;
+  toFulfil: { paid: number; packed: number };
+}
+
+export interface AdminOrderRow {
+  number: string;
+  placedAt: string;
+  customer: { id: number | null; name: string; email: string };
+  channel: SalesChannel;
+  itemCount: number;
+  total: number;
+  status: OrderStatus;
+  shippingMethod: 'standard' | 'express';
+  late: boolean;
+}
+
+export interface AdminOrdersResponse extends Paged<AdminOrderRow> {
+  statusCounts: Record<OrderStatus, number>;
+}
+
+export interface AuditEntry {
+  id: number;
+  at: string;
+  actor: string | null;
+  action: string;
+  entityType: string;
+  entityId: string;
+  data: Record<string, unknown>;
+}
+
+export interface AdminOrderDetail extends OrderDetail {
+  channel: SalesChannel;
+  customer: { id: number | null; name: string; email: string; orderCount: number };
+  allowedTransitions: OrderStatus[];
+  audit: AuditEntry[];
+}
+
+export interface InventoryCell {
+  size: string;
+  sku: string;
+  onHand: number;
+  reserved: number;
+  available: number;
+}
+
+export interface InventoryRow {
+  productId: number;
+  slug: string;
+  name: string;
+  category: string;
+  line: string;
+  department: Department;
+  sizes: string[];
+  colours: Array<{ slug: string; name: string; hex: string; cells: Array<InventoryCell | null> }>;
+  totalAvailable: number;
+  lowCount: number;
+}
+
+export interface InventoryResponse extends Paged<InventoryRow> {
+  lowSkus: number;
+  soldOutSkus: number;
+}
+
+export interface CustomerRow {
+  id: number;
+  name: string;
+  email: string;
+  orders: number;
+  spent: number;
+  lastOrderAt: string | null;
+  createdAt: string;
+}
+
+export interface CustomerDetail extends CustomerRow {
+  addresses: Address[];
+  recentOrders: OrderSummary[];
 }

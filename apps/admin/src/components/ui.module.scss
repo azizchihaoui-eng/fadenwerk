@@ -1,0 +1,342 @@
+@use 'fw' as fw;
+
+.muted {
+  color: var(--a-ink-muted);
+  font-size: 13px;
+}
+
+// ---------- Buttons ----------
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--radius);
+  background: var(--a-surface);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast),
+    border-color var(--dur-fast);
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.secondary {
+  @include fw.hover {
+    border-color: var(--a-ink-muted);
+  }
+}
+
+.primary {
+  border-color: var(--a-waid);
+  background: var(--a-waid);
+  color: var(--a-surface);
+
+  @include fw.hover {
+    filter: brightness(1.08);
+  }
+}
+
+.danger {
+  border-color: var(--a-danger);
+  color: var(--a-danger);
+
+  @include fw.hover {
+    background: color-mix(in srgb, var(--a-danger) 8%, transparent);
+  }
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+
+  @include fw.hover {
+    background: var(--a-bg);
+  }
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+// ---------- Cards & headers ----------
+.card {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--radius);
+  background: var(--a-surface);
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  h1 {
+    font-size: var(--t-title);
+    font-weight: 600;
+  }
+
+  p {
+    margin-top: 4px;
+  }
+}
+
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--a-ink-muted);
+  text-decoration: none;
+
+  @include fw.hover {
+    color: var(--a-ink);
+  }
+}
+
+// ---------- Pills ----------
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pill_paid {
+  color: var(--a-waid);
+  background: var(--a-waid-tint);
+}
+
+.pill_packed {
+  color: var(--a-ink);
+  border-color: var(--a-line);
+}
+
+.pill_shipped {
+  color: var(--a-waid);
+  border-color: var(--a-waid);
+}
+
+.pill_delivered {
+  color: var(--a-success);
+  background: color-mix(in srgb, var(--a-success) 12%, transparent);
+}
+
+.pill_cancelled,
+.pill_refunded {
+  color: var(--a-ink-muted);
+  background: var(--a-bg);
+}
+
+.pill_late {
+  color: var(--a-warning);
+  background: color-mix(in srgb, var(--a-warning) 14%, transparent);
+}
+
+.channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--a-ink-muted);
+  white-space: nowrap;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+}
+
+// ---------- States ----------
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.emptyTitle {
+  font-weight: 600;
+}
+
+.error svg {
+  color: var(--a-danger);
+}
+
+.skeletons {
+  display: grid;
+  gap: 1px;
+
+  span {
+    display: block;
+    background: linear-gradient(90deg, var(--a-bg), var(--a-line), var(--a-bg));
+    background-size: 200% 100%;
+    border-radius: 4px;
+
+    @include fw.motion {
+      animation: shimmer 1.4s linear infinite;
+    }
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+
+  > div {
+    display: flex;
+    gap: 4px;
+  }
+}
+
+// ---------- Tables (shared by list pages) ----------
+.tableWrap {
+  overflow-x: auto;
+  margin: 0 -16px;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  font-size: 13.5px;
+  @include fw.tabular;
+
+  th,
+  td {
+    height: 40px;
+    padding: 0 12px;
+    border-top: 1px solid var(--a-line);
+    text-align: left;
+    white-space: nowrap;
+
+    &:first-child {
+      padding-left: 16px;
+    }
+
+    &:last-child {
+      padding-right: 16px;
+    }
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 36px;
+    background: var(--a-surface);
+    border-top: 0;
+    color: var(--a-ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  tbody tr {
+    @include fw.hover {
+      background: var(--a-bg);
+    }
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  a {
+    text-decoration: none;
+    font-weight: 500;
+
+    @include fw.hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.rowSelected {
+  background: var(--a-waid-tint) !important;
+}
+
+// ---------- Form controls ----------
+.input,
+.select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--radius);
+  background: var(--a-surface);
+  font-size: 13px;
+
+  &:focus-visible {
+    outline: 2px solid var(--a-waid);
+    outline-offset: 1px;
+    border-color: var(--a-waid);
+  }
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+
+  > span {
+    font-weight: 600;
+  }
+}
+
+.fieldError {
+  color: var(--a-danger);
+  font-size: 12px;
+}

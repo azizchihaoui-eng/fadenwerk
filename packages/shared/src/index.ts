@@ -7,4 +7,5 @@ export * from './cart';
 export * from './account';
 export * from './checkout';
 export * from './forms';
+export * from './admin';
 export * from './types';

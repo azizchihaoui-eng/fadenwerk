@@ -14,6 +14,8 @@
     "dev:api": "npm run dev -w @fadenwerk/api",
     "dev:storefront": "npm run dev -w @fadenwerk/storefront",
     "build:storefront": "npm run build -w @fadenwerk/storefront",
+    "dev:admin": "npm run dev -w @fadenwerk/admin",
+    "build:admin": "npm run build -w @fadenwerk/admin",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:migrate": "npm run migrate -w @fadenwerk/db",

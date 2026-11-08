@@ -6,6 +6,9 @@ import styles from '@/components/content/content.module.scss';
 
 export const metadata: Metadata = { title: 'Image credits' };
 
+// Rendered on request: the list comes from the API, which isn't running while the image is built.
+export const dynamic = 'force-dynamic';
+
 const API_URL = process.env.API_URL ?? 'http://localhost:4000';
 
 async function getCredits(): Promise<ImageCredit[]> {

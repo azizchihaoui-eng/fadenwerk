@@ -35,6 +35,7 @@ jobs:
       - run: npm run check:styles > /dev/null
       - run: npm test
       - run: npm run build:storefront
+      - run: npm run build:admin
       - name: Seed demo data
         run: npm run db:seed
         env:

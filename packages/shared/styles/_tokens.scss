@@ -101,7 +101,8 @@
   --a-danger: #b42318;
 
   --ch-web: #2e45c8;
-  --ch-mobile-web: #7f92ea;
+  // Channel palette validated with the dataviz checks (CVD + contrast) on #ffffff
+  --ch-mobile-web: #6f84e0;
   --ch-marketplace: #b7791f;
   --ch-social: #1f8a70;
 
@@ -121,10 +122,11 @@
   --a-warning: #e2a33b;
   --a-danger: #f07167;
 
-  --ch-web: #8c9bff;
-  --ch-mobile-web: #5468d8;
-  --ch-marketplace: #d69a3e;
-  --ch-social: #3db592;
+  // Validated on #17181e. Mobile web is under 3:1 here: every bar has a direct label and a table view.
+  --ch-web: #7b8af2;
+  --ch-mobile-web: #3f51c0;
+  --ch-marketplace: #bc8230;
+  --ch-social: #33a283;
 
   color-scheme: dark;
 }

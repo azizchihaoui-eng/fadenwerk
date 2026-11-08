@@ -39,7 +39,7 @@ export async function seedDatabase(pool: pg.Pool, data: DemoData, log: (msg: str
     }
 
     for (const table of TABLE_ORDER) {
-      if (table === 'meta' || table === 'product_colours') continue;
+      if (table === 'meta' || table === 'product_colours' || table === 'daily_traffic') continue;
       await client.query(
         `select setval(pg_get_serial_sequence($1, 'id'), coalesce((select max(id) from ${table}), 0) + 1, false)`,
         [table],

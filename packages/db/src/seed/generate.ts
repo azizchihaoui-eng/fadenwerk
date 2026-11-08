@@ -192,6 +192,7 @@ export interface DemoData {
     last_message_at: Date;
   }>;
   payments: PaymentRow[];
+  daily_traffic: Array<{ day: string; channel: SalesChannel; sessions: number }>;
   chat_messages: Array<{ id: number; conversation_id: number; sender: 'customer' | 'staff'; staff_id: number | null; body: string; created_at: Date; read_at: Date | null }>;
 }
 
@@ -215,6 +216,7 @@ export const TABLE_ORDER = [
   'shipments',
   'shipment_events',
   'payments',
+  'daily_traffic',
   'returns',
   'return_items',
   'chat_conversations',
@@ -287,6 +289,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
     return_items: [],
     chat_conversations: [],
     payments: [],
+    daily_traffic: [],
     chat_messages: [],
   };
 
@@ -733,6 +736,28 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
       history(order.id, 'delivered', 'refunded', resolvedMs, rng.pick(supportIds));
       const payment = out.payments.find((p) => p.order_id === order.id);
       if (payment) payment.status = 'refunded';
+    }
+  }
+
+  // ---------- Visits (for the conversion KPI) ----------
+  // Visits per day and channel, so orders ÷ visits lands around 2–3 %. Marketplace converts best.
+  const ordersPerDayChannel = new Map<string, number>();
+  for (const o of out.orders) {
+    const key = `${o.placed_at.toISOString().slice(0, 10)}|${o.channel}`;
+    ordersPerDayChannel.set(key, (ordersPerDayChannel.get(key) ?? 0) + 1);
+  }
+  const RATE: Record<SalesChannel, [number, number]> = {
+    web: [0.024, 0.032],
+    mobile_web: [0.016, 0.024],
+    marketplace: [0.04, 0.055],
+    social: [0.009, 0.014],
+  };
+  for (let dayMs = startDayMs; dayMs <= nowMs; dayMs += DAY) {
+    const day = new Date(dayMs).toISOString().slice(0, 10);
+    for (const channel of ['web', 'mobile_web', 'marketplace', 'social'] as const) {
+      const orders = ordersPerDayChannel.get(`${day}|${channel}`) ?? 0;
+      const [lo, hi] = RATE[channel];
+      out.daily_traffic.push({ day, channel, sessions: Math.max(orders, Math.round(orders / rng.float(lo, hi))) });
     }
   }
 

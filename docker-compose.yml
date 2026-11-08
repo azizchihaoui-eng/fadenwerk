@@ -1,5 +1,14 @@
-# Local stack: database, API and storefront. The admin is added in milestone 4.
+# Local stack: database, API, storefront and back office.
 services:
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+    ports:
+      - "${ADMIN_PORT:-5173}:80"
+    depends_on:
+      - api
+
   storefront:
     build:
       context: .

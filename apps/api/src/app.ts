@@ -7,6 +7,8 @@ import type { AddressRepository } from './account/addresses';
 import type { OrderRepository } from './account/orders';
 import type { WishlistRepository } from './account/wishlist';
 import './auth/context';
+import { STAFF_COOKIE } from './admin/staff';
+import { adminRoutes, type AdminDeps } from './routes/admin';
 import { SESSION_COOKIE, type SessionStore } from './auth/sessions';
 import type { UserRepository } from './auth/users';
 import type { CartRepository } from './cart/repository';
@@ -35,6 +37,8 @@ export interface AppDeps {
   wishlist?: WishlistRepository;
   checkout?: CheckoutService;
   forms?: FormsRepository;
+  /** Back office. Optional like the others; server.ts passes it. */
+  admin?: Omit<AdminDeps, 'secureCookies' | 'users' | 'sessions'>;
   /** Set the Secure flag on cookies (true behind HTTPS). */
   secureCookies?: boolean;
   logger?: FastifyServerOptions['logger'];
@@ -66,8 +70,11 @@ export async function buildApp(deps: AppDeps) {
 
   // Who is signed in (null for guests)
   app.decorateRequest('user', null);
+  app.decorateRequest('staff', null);
   app.addHook('onRequest', async (request) => {
     request.user = deps.sessions ? await deps.sessions.find(request.cookies[SESSION_COOKIE]) : null;
+    // Staff use their own cookie; requireStaff() also checks the role
+    request.staff = deps.sessions && request.url.startsWith('/api/v1/admin') ? await deps.sessions.find(request.cookies[STAFF_COOKIE]) : null;
   });
 
   app.setErrorHandler((error, request, reply) => {
@@ -109,6 +116,9 @@ export async function buildApp(deps: AppDeps) {
   }
   if (deps.checkout) await app.register(checkoutRoutes, { prefix, checkout: deps.checkout });
   if (deps.forms) await app.register(formRoutes, { prefix, forms: deps.forms });
+  if (deps.admin && deps.users && deps.sessions) {
+    await app.register(adminRoutes, { prefix, ...deps.admin, users: deps.users, sessions: deps.sessions, secureCookies });
+  }
 
   return app;
 }

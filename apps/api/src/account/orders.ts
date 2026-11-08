@@ -10,6 +10,8 @@ import { hashToken } from '../auth/sessions';
 export interface OrderAccess {
   userId?: number;
   token?: string;
+  /** Back office: staff may read any order (permission checked in the route). */
+  staff?: boolean;
 }
 
 export interface OrderRepository {
@@ -81,7 +83,7 @@ export function createOrderRepository(db: Queryable): OrderRepository {
       if (!order) return null;
       const owner = access.userId !== undefined && order.user_id === access.userId;
       const tokenOk = !!access.token && !!order.access_token_hash && hashToken(access.token) === order.access_token_hash;
-      if (!owner && !tokenOk) return null; // same answer as "not found": don't reveal that it exists
+      if (!owner && !tokenOk && !access.staff) return null; // same answer as "not found": don't reveal that it exists
 
       const [items, history, shipment, payment] = await Promise.all([
         db.query<{ slug: string; name: string; category: string; colour: string; hex: string; size: string; unit: number; qty: number }>(
