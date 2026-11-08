@@ -28,7 +28,8 @@ export async function productInStock(api: APIRequestContext, department: 'women'
       colours: Array<{ slug: string; sizes: Array<{ label: string; stock: { level: string } }> }>;
     };
     for (const colour of detail.colours) {
-      const size = colour.sizes.find((s) => s.stock.level === 'in');
+      // One-size items have no size picker (the size is preselected), so look for a sized product
+      const size = colour.sizes.find((s) => s.stock.level === 'in' && s.label !== 'One size');
       // The picker shows shoe sizes without the "EU" prefix
       if (size) return { slug, colour: colour.slug, size: size.label.replace('EU ', '') };
     }

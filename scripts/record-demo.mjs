@@ -43,24 +43,29 @@ await snap(shop, 1400);
 await shop.keyboard.press('Escape');
 
 // 2. Category with a filter (all state in the URL)
-await shop.goto(`${SHOP}/women/shirts`, { waitUntil: 'networkidle' });
+await shop.goto(`${SHOP}/women/shoes`, { waitUntil: 'networkidle' });
 await snap(shop, 1200);
-await shop.getByRole('button', { name: 'M', exact: true }).click();
-await shop.waitForURL(/size=M/);
-await shop.getByRole('checkbox', { name: /Black/ }).check();
+await shop.getByRole('button', { name: '38', exact: true }).click();
+await shop.waitForURL(/size=38/);
+await shop.getByRole('checkbox', { name: /Cognac/ }).check();
 await shop.waitForURL(/colour=/);
 await shop.waitForLoadState('networkidle');
 await snap(shop, 1400);
 
 // 3. Product page → size → bag drawer
 // A bestseller with a size that has plenty of stock right now (asked live, not from the cached page)
-const { items } = await (await fetch(`${SHOP}/api/v1/products?department=women&sort=bestsellers&pageSize=12`)).json();
+// Prefer a product with a real photo (the shoes), then any sized one
+const { items } = await (await fetch(`${SHOP}/api/v1/products?department=women&sort=bestsellers&pageSize=48`)).json();
+const details = await Promise.all(items.map(async ({ slug }) => ({ slug, ...(await (await fetch(`${SHOP}/api/v1/products/${slug}`)).json()) })));
+details.sort((a, b) => Number(b.colours.some((c) => c.images.length > 0)) - Number(a.colours.some((c) => c.images.length > 0)));
 let pick;
-for (const { slug } of items) {
-  const detail = await (await fetch(`${SHOP}/api/v1/products/${slug}`)).json();
-  const colour = detail.colours.find((c) => c.sizes.some((s) => s.stock.level === 'in'));
+for (const detail of details) {
+  const slug = detail.slug;
+  // A sized product (one-size items have no size picker)
+  const inStock = (s) => s.stock.level === 'in' && s.label !== 'One size';
+  const colour = detail.colours.find((c) => c.images.length > 0 && c.sizes.some(inStock)) ?? detail.colours.find((c) => c.sizes.some(inStock));
   if (colour) {
-    pick = { slug, colour: colour.slug, size: colour.sizes.find((s) => s.stock.level === 'in').label.replace('EU ', '') };
+    pick = { slug, colour: colour.slug, size: colour.sizes.find(inStock).label.replace('EU ', '') };
     break;
   }
 }

@@ -17,6 +17,9 @@
   color: var(--c-ink-muted);
 
   a {
+    // Small text, but a 24px-tall touch area (padding doesn't change the line's look)
+    display: inline-block;
+    padding-block: 5px;
     color: inherit;
   }
 }

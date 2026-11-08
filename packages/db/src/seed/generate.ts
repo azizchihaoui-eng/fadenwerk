@@ -411,7 +411,8 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
             product_id: id,
             colour_id: colour.id,
             url: photo.image,
-            alt: photo.alt ? `${template.name} in ${colour.name.toLowerCase()}: ${photo.alt}` : `${template.name} in ${colour.name.toLowerCase()}`,
+            // The manifest's alt texts are written for the shop (product, colour, what's shown); fall back to the name
+            alt: photo.alt || `${template.name} in ${colour.name.toLowerCase()}`,
             position: photoPosition,
             license: 'Unsplash License',
             source: photo.page,
