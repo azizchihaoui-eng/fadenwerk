@@ -15,6 +15,17 @@ export interface ProductImage {
   alt: string;
   width: number | null;
   height: number | null;
+  /** Photographer credit (photos are free stock photos, credited as their licence and the API guidelines ask). */
+  credit?: { name: string; url: string; page: string } | null;
+}
+
+export interface ImageCredit {
+  product: string;
+  productSlug: string;
+  photographer: string;
+  photographerUrl: string;
+  page: string;
+  license: string;
 }
 
 export interface ProductCard {

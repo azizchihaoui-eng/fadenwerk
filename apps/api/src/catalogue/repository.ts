@@ -5,6 +5,7 @@ import {
   type ColourRef,
   type Department,
   type FacetOption,
+  type ImageCredit,
   type ProductCard,
   type ProductDetail,
   type ProductFacets,
@@ -23,6 +24,8 @@ export interface CatalogueRepository {
   getProduct(slug: string): Promise<ProductDetail | null>;
   getCategories(department?: ShopDepartment): Promise<CategoryNode[]>;
   suggest(query: SuggestQuery): Promise<SuggestResponse>;
+  /** Every product photo with its photographer, for the image credits page. */
+  getImageCredits(): Promise<ImageCredit[]>;
   /** Product cards for the given slugs, in the same order (unknown or unpublished slugs are skipped). */
   getCards(slugs: string[]): Promise<ProductCard[]>;
 }
@@ -60,7 +63,7 @@ const CARD_COLUMNS = `
      from variants v where v.product_id = p.id) as available,
   (select json_agg(json_build_object('slug', co.slug, 'name', co.name, 'hex', co.hex) order by pc.position)
      from product_colours pc join colours co on co.id = pc.colour_id where pc.product_id = p.id) as colours,
-  (select json_build_object('url', pi.url, 'alt', pi.alt, 'width', pi.width, 'height', pi.height)
+  (select json_build_object('url', pi.url, 'alt', pi.alt, 'width', pi.width, 'height', pi.height, 'credit', case when pi.credit_name is null then null else json_build_object('name', pi.credit_name, 'url', pi.credit_url, 'page', pi.source) end)
      from product_images pi where pi.product_id = p.id order by pi.position limit 1) as image`;
 
 interface CardRow {
@@ -159,6 +162,17 @@ export function createCatalogueRepository(db: Queryable): CatalogueRepository {
   }
 
   return {
+    async getImageCredits() {
+      const { rows } = await db.query<ImageCredit>(
+        `select distinct on (pi.url) p.name as product, p.slug as "productSlug", pi.credit_name as photographer,
+                pi.credit_url as "photographerUrl", pi.source as page, coalesce(pi.license, '') as license
+         from product_images pi join products p on p.id = pi.product_id
+         where p.published and pi.credit_name is not null
+         order by pi.url, p.id`,
+      );
+      return rows.sort((a, b) => a.product.localeCompare(b.product));
+    },
+
     async getCards(slugs) {
       if (slugs.length === 0) return [];
       const { rows } = await db.query<CardRow>(
@@ -250,8 +264,8 @@ export function createCatalogueRepository(db: Queryable): CatalogueRepository {
            order by pc.position, s.sort_order`,
           [p.id],
         ),
-        db.query<{ colour_slug: string | null; url: string; alt: string; width: number | null; height: number | null }>(
-          `select co.slug as colour_slug, pi.url, pi.alt, pi.width, pi.height
+        db.query<{ colour_slug: string | null; url: string; alt: string; width: number | null; height: number | null; credit_name: string | null; credit_url: string | null; source: string | null }>(
+          `select co.slug as colour_slug, pi.url, pi.alt, pi.width, pi.height, pi.credit_name, pi.credit_url, pi.source
            from product_images pi left join colours co on co.id = pi.colour_id
            where pi.product_id = $1 order by pi.position`,
           [p.id],
@@ -291,7 +305,13 @@ export function createCatalogueRepository(db: Queryable): CatalogueRepository {
         colour.sizes.push({ code: v.code, label: v.label, sku: v.sku, stock: stockInfo(v.available) });
       }
       for (const img of images.rows) {
-        const image = { url: img.url, alt: img.alt, width: img.width, height: img.height };
+        const image = {
+          url: img.url,
+          alt: img.alt,
+          width: img.width,
+          height: img.height,
+          credit: img.credit_name ? { name: img.credit_name, url: img.credit_url ?? '', page: img.source ?? '' } : null,
+        };
         const targets = img.colour_slug ? [colours.get(img.colour_slug)] : [...colours.values()];
         for (const colour of targets) colour?.images.push(image);
       }

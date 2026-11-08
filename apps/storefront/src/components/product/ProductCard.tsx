@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ProductCard as Card } from '@fadenwerk/shared';
 import { Price } from '@/components/ui/Price';
 import { cx } from '@/components/ui/Button';
+import { ProductPhoto } from './ProductPhoto';
 import { ProductVisual } from './ProductVisual';
 import { WishlistButton } from './WishlistButton';
 import styles from './product-card.module.scss';
@@ -20,9 +21,7 @@ export function ProductCard({ product, headingLevel: Heading = 'h3' }: ProductCa
     <article className={styles.card}>
       <div className={styles.media}>
         {product.image ? (
-          // Real photos arrive later; illustrations keep the same 3:4 frame.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image.url} alt="" loading="lazy" className={styles.visual} />
+          <ProductPhoto image={product.image} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className={styles.visual} />
         ) : (
           <ProductVisual category={product.category} colour={first?.hex} className={styles.visual} />
         )}

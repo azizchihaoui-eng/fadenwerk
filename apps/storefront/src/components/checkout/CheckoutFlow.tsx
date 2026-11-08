@@ -19,6 +19,7 @@ import { useCart } from '@/components/cart/CartProvider';
 import { Checkbox, ErrorSummary, TextField } from '@/components/forms/Fields';
 import { useForm, type FormValues } from '@/components/forms/useForm';
 import formStyles from '@/components/forms/forms.module.scss';
+import { ProductPhoto } from '@/components/product/ProductPhoto';
 import { ProductVisual } from '@/components/product/ProductVisual';
 import { Button, ButtonLink, cx } from '@/components/ui/Button';
 import { CheckIcon } from '@/components/ui/icons';
@@ -386,7 +387,7 @@ export function CheckoutFlow({ user, addresses }: { user: SessionUser | null; ad
           {cart.lines.map((l) => (
             <li key={l.sku}>
               <span className={styles.thumb}>
-                <ProductVisual category={l.category} colour={l.colour.hex} />
+                {l.image ? <ProductPhoto image={l.image} sizes="56px" /> : <ProductVisual category={l.category} colour={l.colour.hex} />}
                 <span className={styles.qty} aria-label={`Quantity ${l.quantity}`}>
                   {l.quantity}
                 </span>

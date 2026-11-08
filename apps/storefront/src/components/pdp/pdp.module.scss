@@ -561,3 +561,12 @@
   color: var(--c-ink-muted);
   font-size: 14px;
 }
+
+.galleryCredit {
+  margin-top: 8px;
+  padding-inline: 16px;
+
+  @include fw.up(md) {
+    padding-inline: 0;
+  }
+}

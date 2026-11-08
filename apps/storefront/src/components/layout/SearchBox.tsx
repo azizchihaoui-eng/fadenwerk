@@ -5,7 +5,9 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { formatPrice, type ShopDepartment, type SuggestResponse } from '@fadenwerk/shared';
 import { cx } from '@/components/ui/Button';
 import { SearchIcon, CloseIcon } from '@/components/ui/icons';
+import { ProductPhoto } from '@/components/product/ProductPhoto';
 import { ProductVisual } from '@/components/product/ProductVisual';
+import type { ProductImage } from '@fadenwerk/shared';
 import { apiFetch } from '@/lib/client-api';
 import { listingPath } from '@/lib/listing';
 import styles from './search.module.scss';
@@ -15,7 +17,7 @@ const POPULAR = ['linen shirt', 'white sneakers', 'overshirt', 'wide trousers', 
 type Option =
   | { kind: 'term'; label: string; href: string }
   | { kind: 'category'; label: string; count: number; href: string }
-  | { kind: 'product'; label: string; category: string; price: number; compareAt: number | null; colour?: string; href: string };
+  | { kind: 'product'; label: string; category: string; price: number; compareAt: number | null; colour?: string; image: ProductImage | null; href: string };
 
 function highlight(text: string, query: string): ReactNode {
   const q = query.trim();
@@ -92,7 +94,7 @@ export function SearchBox({ department, className }: { department: ShopDepartmen
         (c): Option => ({ kind: 'category', label: c.name, count: c.productCount, href: listingPath(department, c.slug) }),
       ),
       ...result.products.map(
-        (p): Option => ({ kind: 'product', label: p.name, category: p.category, price: p.price, compareAt: p.compareAt, colour: p.colours[0]?.hex, href: `/p/${p.slug}` }),
+        (p): Option => ({ kind: 'product', label: p.name, category: p.category, price: p.price, compareAt: p.compareAt, colour: p.colours[0]?.hex, image: p.image, href: `/p/${p.slug}` }),
       ),
     ];
   }, [trimmed, result, department]);
@@ -157,7 +159,7 @@ export function SearchBox({ department, className }: { department: ShopDepartmen
       {option.kind === 'product' ? (
         <>
           <span className={styles.thumb}>
-            <ProductVisual category={option.category} colour={option.colour} />
+            {option.image ? <ProductPhoto image={option.image} sizes="44px" /> : <ProductVisual category={option.category} colour={option.colour} />}
           </span>
           <span className={styles.productText}>
             <span>{highlight(option.label, trimmed)}</span>

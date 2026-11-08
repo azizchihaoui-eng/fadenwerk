@@ -29,6 +29,14 @@ import {
   type Dept,
 } from './catalogue-data';
 import { createRng, type Rng } from './rng';
+import PHOTOS from './product-photos.json' with { type: 'json' };
+
+/** Chosen product photos (see scripts/unsplash.mjs): template name → one entry per colour shown. */
+export interface PhotoSet {
+  colour: string;
+  photos: Array<{ id: string; image: string; alt: string; photographer: string; photographerUrl: string; page: string }>;
+}
+const PRODUCT_PHOTOS = PHOTOS as Record<string, PhotoSet[]>;
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -149,6 +157,18 @@ export interface DemoData {
   sizes: Array<{ id: number; system: SizeSystem; code: string; label: string; sort_order: number }>;
   products: ProductRow[];
   product_colours: Array<{ product_id: number; colour_id: number; position: number }>;
+  product_images: Array<{
+    id: number;
+    product_id: number;
+    colour_id: number;
+    url: string;
+    alt: string;
+    position: number;
+    license: string;
+    source: string;
+    credit_name: string;
+    credit_url: string;
+  }>;
   variants: VariantRow[];
   reviews: Array<{ id: number; product_id: number; rating: number; title: string; body: string; author_name: string; created_at: Date }>;
   users: Array<{ id: number; email: string; name: string; password_hash: null; role: string; created_at: Date }>;
@@ -184,6 +204,7 @@ export const TABLE_ORDER = [
   'sizes',
   'products',
   'product_colours',
+  'product_images',
   'variants',
   'reviews',
   'users',
@@ -252,6 +273,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
     sizes: [],
     products: [],
     product_colours: [],
+    product_images: [],
     variants: [],
     reviews: [],
     users: [],
@@ -354,9 +376,16 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
       };
       out.products.push(row);
 
-      const palette = PALETTES[template.palette ?? template.line]!;
-      const colourCount = rng.weighted([[1, 25], [2, 40], [3, 25], [4, 10]] as const);
-      const colours = rng.sample(palette, colourCount);
+      // Products with photos come in exactly the colours the photos show; the rest get a random palette
+      const photoSets = PRODUCT_PHOTOS[template.name];
+      let colours: string[];
+      if (photoSets?.length) {
+        colours = photoSets.map((set) => set.colour);
+      } else {
+        const palette = PALETTES[template.palette ?? template.line]!;
+        const colourCount = rng.weighted([[1, 25], [2, 40], [3, 25], [4, 10]] as const);
+        colours = rng.sample(palette, colourCount);
+      }
       const sizeCodes =
         sizeSystem === 'one_size'
           ? ['OS']
@@ -370,8 +399,23 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
       };
 
       colours.forEach((slug, position) => {
-        const colour = colourBySlug.get(slug)!;
+        const colour = colourBySlug.get(slug);
+        if (!colour) throw new Error(`Unknown colour "${slug}" for ${template.name}`);
         out.product_colours.push({ product_id: id, colour_id: colour.id, position });
+        photoSets?.find((set) => set.colour === slug)?.photos.forEach((photo, photoPosition) => {
+          out.product_images.push({
+            id: out.product_images.length + 1,
+            product_id: id,
+            colour_id: colour.id,
+            url: photo.image,
+            alt: photo.alt ? `${template.name} in ${colour.name.toLowerCase()}: ${photo.alt}` : `${template.name} in ${colour.name.toLowerCase()}`,
+            position: photoPosition,
+            license: 'Unsplash License',
+            source: photo.page,
+            credit_name: photo.photographer,
+            credit_url: photo.photographerUrl,
+          });
+        });
         sizeCodes.forEach((code, si) => {
           const size = sizeByKey.get(`${sizeSystem}:${code}`)!;
           const roll = rng.next();

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { formatPrice, type CartLine } from '@fadenwerk/shared';
 import { cx } from '@/components/ui/Button';
+import { ProductPhoto } from '@/components/product/ProductPhoto';
 import { ProductVisual } from '@/components/product/ProductVisual';
 import { MinusIcon, PlusIcon, TrashIcon } from '@/components/ui/icons';
 import { useCart } from './CartProvider';
@@ -32,7 +33,7 @@ function Line({ line, compact, onNavigate }: { line: CartLine; compact: boolean;
   return (
     <li className={cx(styles.line, compact && styles.compact)} aria-busy={busy}>
       <Link href={`/p/${line.productSlug}?colour=${line.colour.slug}`} className={styles.thumb} onClick={onNavigate} tabIndex={-1} aria-hidden="true">
-        <ProductVisual category={line.category} colour={line.colour.hex} />
+        {line.image ? <ProductPhoto image={line.image} sizes="120px" /> : <ProductVisual category={line.category} colour={line.colour.hex} />}
       </Link>
       <div className={styles.lineBody}>
         <div className={styles.lineTop}>

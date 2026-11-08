@@ -36,6 +36,7 @@ const COLUMNS = [
       { label: 'Imprint', href: '/legal/imprint' },
       { label: 'Privacy', href: '/legal/privacy' },
       { label: 'Terms', href: '/legal/terms' },
+      { label: 'Image credits', href: '/legal/image-credits' },
     ],
   },
 ];

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import type { ProductCard, ProductDetail } from '@fadenwerk/shared';
+import type { ProductCard, ProductDetail, ProductImage } from '@fadenwerk/shared';
 import { useCart } from '@/components/cart/CartProvider';
 import { WishlistButton } from '@/components/product/WishlistButton';
+import { PhotoCredit, ProductPhoto } from '@/components/product/ProductPhoto';
 import { ProductVisual } from '@/components/product/ProductVisual';
 import { Button, cx, iconButtonClass } from '@/components/ui/Button';
 import { Price } from '@/components/ui/Price';
@@ -21,32 +22,49 @@ interface ProductViewProps {
 function Gallery({ product, colour }: { product: ProductDetail; colour: ProductDetail['colours'][number] }) {
   const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
-  const views = [
-    { key: 'front', view: 'front' as const, ground: undefined, label: `${product.name} in ${colour.name}, front view` },
-    { key: 'detail', view: 'detail' as const, ground: undefined, label: `${product.name} in ${colour.name}, close-up of the fabric and details` },
-    { key: 'styled', view: 'front' as const, ground: colour.hex, label: `${product.name} in ${colour.name} on a matching background` },
-  ];
+  const photos = colour.images;
+
+  // Photos when the colour has them (plus a close-up if there are only one or two); otherwise illustrations.
+  type View = { key: string; label: string; ground?: string } & ({ photo: ProductImage; zoom?: boolean } | { view: 'front' | 'detail' });
+  const views: View[] =
+    photos.length > 0
+      ? [
+          ...photos.map((photo, i) => ({ key: `photo-${i}`, photo, label: photo.alt || `${product.name} in ${colour.name}` })),
+          ...(photos.length < 3 ? [{ key: 'zoom', photo: photos[0]!, zoom: true, label: `${product.name} in ${colour.name}, close-up` }] : []),
+        ]
+      : [
+          { key: 'front', view: 'front', label: `${product.name} in ${colour.name}, front view` },
+          { key: 'detail', view: 'detail', label: `${product.name} in ${colour.name}, close-up of the fabric and details` },
+          { key: 'styled', view: 'front', ground: colour.hex, label: `${product.name} in ${colour.name} on a matching background` },
+        ];
 
   useEffect(() => {
     const el = track.current;
     if (!el) return;
+    el.scrollTo({ left: 0 });
+    setIndex(0);
     const onScroll = () => setIndex(Math.round(el.scrollLeft / el.clientWidth));
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [colour.slug]);
 
   return (
     <div className={styles.gallery}>
       <ul role="list" ref={track} className={styles.galleryTrack} aria-label={`Images of ${product.name}`}>
-        {views.map((v) => (
+        {views.map((v, i) => (
           <li key={v.key} className={styles.galleryItem} style={v.ground ? { background: `color-mix(in srgb, ${v.ground} 22%, #f2f3f6)` } : undefined}>
-            <ProductVisual category={product.category.slug} colour={colour.hex} view={v.view} label={v.label} />
+            {'photo' in v ? (
+              <ProductPhoto image={v.photo} alt={v.label} zoom={v.zoom} eager={i === 0} sizes={i === 0 ? '(min-width: 1024px) 55vw, 100vw' : '(min-width: 1024px) 28vw, 100vw'} />
+            ) : (
+              <ProductVisual category={product.category.slug} colour={colour.hex} view={v.view} label={v.label} />
+            )}
           </li>
         ))}
       </ul>
       <p className={cx(styles.galleryCount, 'tabular')} aria-hidden="true">
         {index + 1} / {views.length}
       </p>
+      {photos[0] ? <PhotoCredit image={photos[0]} className={styles.galleryCredit} /> : null}
     </div>
   );
 }
@@ -189,7 +207,7 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
     colours: product.colours.map(({ slug, name, hex }) => ({ slug, name, hex })),
     isNew: product.isNew,
     stock: product.stock,
-    image: null,
+    image: colour.images[0] ?? null,
   };
 
   const errorId = `${uid}-error`;

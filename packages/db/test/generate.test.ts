@@ -103,6 +103,18 @@ describe('demo orders', () => {
   });
 });
 
+describe('product photos', () => {
+  it('only attaches photos to colours the product is sold in, each with licence and credit', () => {
+    const colours = new Set(data.product_colours.map((pc) => `${pc.product_id}:${pc.colour_id}`));
+    for (const img of data.product_images) {
+      expect(colours.has(`${img.product_id}:${img.colour_id}`)).toBe(true);
+      expect(img.license).toBe('Unsplash License');
+      expect(img.credit_name.length).toBeGreaterThan(0);
+      expect(img.source).toMatch(/^https:\/\/unsplash\.com\//);
+    }
+  });
+});
+
 describe('stock reservations', () => {
   it('reserves exactly the units of paid and packed orders, never more than on hand', () => {
     const open = new Set(data.orders.filter((o) => o.status === 'paid' || o.status === 'packed').map((o) => o.id));

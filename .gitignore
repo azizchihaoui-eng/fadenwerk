@@ -22,3 +22,6 @@ Thumbs.db
 
 # Next.js generated
 next-env.d.ts
+
+# Local caches (e.g. photo search results)
+.cache/

@@ -10,6 +10,7 @@ import { ReturnIcon, TruckIcon } from '@/components/ui/icons';
 import { cx } from '@/components/ui/Button';
 import { getProduct } from '@/lib/api';
 import { listingPath } from '@/lib/listing';
+import { photoUrl } from '@/lib/photos';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import styles from '@/components/pdp/pdp.module.scss';
 
@@ -44,7 +45,9 @@ function productJsonLd(product: ProductDetail) {
     description: product.description,
     sku: sizes[0]?.sku,
     url,
-    image: [`${SITE_URL}/p/${product.slug}/visual`],
+    image: product.colours.flatMap((c) => c.images).length
+      ? product.colours.flatMap((c) => c.images).slice(0, 4).map((img) => photoUrl(img.url, 1280))
+      : [`${SITE_URL}/p/${product.slug}/visual`],
     brand: { '@type': 'Brand', name: SITE_NAME },
     material: product.material,
     color: product.colours.map((c) => c.name).join(', '),

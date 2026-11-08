@@ -93,7 +93,7 @@ export function createCartRepository(db: Queryable): CartRepository {
       `select v.sku, p.slug, p.name, c.slug as category, co.slug as colour_slug, co.name as colour_name, co.hex,
               s.label as size, p.price_cents, p.compare_at_cents, ci.quantity,
               greatest(v.stock_on_hand - v.stock_reserved, 0)::int as available,
-              (select json_build_object('url', pi.url, 'alt', pi.alt, 'width', pi.width, 'height', pi.height)
+              (select json_build_object('url', pi.url, 'alt', pi.alt, 'width', pi.width, 'height', pi.height, 'credit', case when pi.credit_name is null then null else json_build_object('name', pi.credit_name, 'url', pi.credit_url, 'page', pi.source) end)
                  from product_images pi where pi.product_id = p.id and (pi.colour_id = v.colour_id or pi.colour_id is null)
                  order by pi.position limit 1) as image
        from cart_items ci

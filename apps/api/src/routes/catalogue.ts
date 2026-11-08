@@ -33,6 +33,11 @@ export const catalogueRoutes: FastifyPluginAsync<{ catalogue: CatalogueRepositor
     return catalogue.getCategories(department);
   });
 
+  app.get('/credits', async (_request, reply) => {
+    reply.header('cache-control', 'public, max-age=3600');
+    return catalogue.getImageCredits();
+  });
+
   app.get('/search/suggest', async (request, reply) => {
     const query = suggestQuerySchema.parse(request.query);
     reply.header('cache-control', CACHE_SHORT);
