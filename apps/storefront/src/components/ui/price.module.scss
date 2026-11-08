@@ -1,0 +1,26 @@
+@use 'fw' as fw;
+
+.price {
+  @include fw.tabular;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 15px;
+}
+
+.large {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.was {
+  color: var(--c-ink-muted);
+}
+
+.discount {
+  color: var(--c-waid);
+  font-size: 11px;
+  padding: 1px 5px;
+  align-self: center;
+}

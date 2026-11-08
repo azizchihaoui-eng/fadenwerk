@@ -381,7 +381,15 @@ export function createCatalogueRepository(db: Queryable): CatalogueRepository {
       return {
         products: products.rows.map((row) => {
           const card = toCard(row);
-          return { slug: card.slug, name: card.name, price: card.price, compareAt: card.compareAt, image: card.image, colours: card.colours };
+          return {
+            slug: card.slug,
+            name: card.name,
+            category: card.category,
+            price: card.price,
+            compareAt: card.compareAt,
+            image: card.image,
+            colours: card.colours,
+          };
         }),
         categories: categories.rows.map((c) => ({ slug: c.slug, name: c.name, productCount: c.product_count })),
         terms: POPULAR_TERMS.filter((t) => t.includes(needle)).slice(0, 5),

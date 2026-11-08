@@ -1,0 +1,22 @@
+.stars {
+  position: relative;
+  display: inline-block;
+  // Never stretch (e.g. inside a grid): the filled overlay is a percentage of this width.
+  width: max-content;
+  justify-self: start;
+  font-size: var(--size, 16px);
+  line-height: 1;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.empty {
+  color: var(--c-line);
+}
+
+.full {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: var(--c-ink);
+}

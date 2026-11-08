@@ -1,0 +1,423 @@
+@use 'fw' as fw;
+
+// ---------- Trending chips ----------
+.trending {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  ul {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.trendingLabel {
+  flex: none;
+  margin-right: 4px;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-muted);
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px 0 7px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast);
+
+  @include fw.hover {
+    border-color: var(--c-ink);
+  }
+}
+
+.chipDot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+// ---------- Hero ----------
+.heroWrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 16px;
+
+  @include fw.up(md) {
+    padding-inline: 24px;
+  }
+
+  @include fw.up(lg) {
+    padding-inline: 32px;
+  }
+
+  @include fw.up(xl) {
+    padding-inline: 48px;
+  }
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: 460px;
+  border-radius: var(--radius-hero);
+  overflow: hidden;
+  color: #ffffff;
+
+  @include fw.up(lg) {
+    min-height: 540px;
+  }
+}
+
+.campaignVisual {
+  position: absolute;
+  inset: 0;
+  background-color: var(--tone);
+  // A woven ground: fine warp and weft threads over the dyed colour
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 90% at 75% 30%, rgb(255 255 255 / 0.18), transparent 60%);
+
+  svg {
+    position: absolute;
+    height: 108%;
+    width: auto;
+    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.18));
+  }
+}
+
+.lookA {
+  right: 18%;
+  top: -2%;
+  rotate: -6deg;
+
+  @include fw.down(md) {
+    right: -6%;
+  }
+}
+
+.lookB {
+  right: -2%;
+  top: 6%;
+  rotate: 5deg;
+
+  @include fw.down(md) {
+    display: none;
+  }
+}
+
+.heroCopy {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 140px 20px 24px;
+  background: linear-gradient(to top, rgb(13 14 18 / 0.82), rgb(13 14 18 / 0.45) 55%, transparent);
+
+  @include fw.up(md) {
+    padding: 160px 40px 40px;
+  }
+
+  // Wide screens: darken only the copy side so the garments keep their true colour
+  @include fw.up(lg) {
+    align-self: stretch;
+    align-content: end;
+    max-width: 62%;
+    padding: 48px 48px 48px;
+    background: linear-gradient(to right, rgb(13 14 18 / 0.72), rgb(13 14 18 / 0.4) 60%, transparent);
+  }
+
+  :global(.care-label) {
+    border-color: rgb(255 255 255 / 0.6);
+  }
+
+  h1 {
+    max-width: 13ch;
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 750;
+    font-size: clamp(2.4rem, 1.2rem + 4vw, 4.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+
+  p {
+    max-width: 42ch;
+    color: rgb(255 255 255 / 0.92);
+  }
+}
+
+.heroCtas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+// ---------- Sections ----------
+.section {
+  margin-top: var(--space-8);
+
+  @include fw.up(lg) {
+    margin-top: var(--space-9);
+  }
+}
+
+.sectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+
+  h2 {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: var(--t-h2);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+}
+
+.viewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  @include fw.hover {
+    text-decoration: underline;
+  }
+}
+
+// ---------- Category tiles ----------
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include fw.up(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.tile {
+  display: grid;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.tileMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-tile);
+  overflow: hidden;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tile:hover .tileMedia svg {
+    transform: scale(1.05);
+  }
+}
+
+.saleTile {
+  display: grid;
+  place-items: center;
+  background: var(--c-waid);
+}
+
+.saleText {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+  line-height: 1;
+  text-align: center;
+  text-wrap: balance;
+  text-transform: uppercase;
+  color: #ffffff;
+  padding: 16px;
+}
+
+.tileText {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tileCount {
+  font-size: 13px;
+  color: var(--c-ink-muted);
+}
+
+// ---------- Rail ----------
+.railControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.railButton {
+  display: none;
+  border: 1px solid var(--c-line) !important;
+
+  &:disabled {
+    opacity: 0.35;
+  }
+
+  @include fw.up(md) {
+    display: inline-grid;
+  }
+}
+
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 68%;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > li {
+    scroll-snap-align: start;
+  }
+
+  @include fw.up(md) {
+    grid-auto-columns: calc((100% - 2 * 16px) / 3);
+  }
+
+  @include fw.up(lg) {
+    grid-auto-columns: calc((100% - 3 * 16px) / 4.25);
+  }
+}
+
+// ---------- Editorial ----------
+.editorial {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+
+  @include fw.up(lg) {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 48px;
+  }
+}
+
+.editorialMedia {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-width: 100%;
+  border-radius: var(--radius-hero);
+  overflow: hidden;
+  background-color: #b7a98f;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 4px);
+
+  svg {
+    position: absolute;
+    height: 88%;
+    width: auto;
+    filter: drop-shadow(0 14px 20px rgb(0 0 0 / 0.16));
+  }
+}
+
+.editorialA {
+  left: 4%;
+  top: 4%;
+  rotate: -5deg;
+}
+
+.editorialB {
+  right: 2%;
+  bottom: 0;
+  rotate: 4deg;
+}
+
+.editorialCopy {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+
+  h2 {
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 750;
+    font-size: var(--t-h1);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+
+  > p {
+    max-width: 52ch;
+    color: var(--c-ink-muted);
+  }
+}
+
+.editorialProducts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-block: 8px;
+}
+
+// ---------- Grid ----------
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 12px;
+
+  @include fw.up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 16px;
+  }
+
+  @include fw.up(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

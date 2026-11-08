@@ -23,7 +23,7 @@ const health = vi.fn(async () => ({ status: 'ok' as const, database: 'ok' as con
 let app: Awaited<ReturnType<typeof buildApp>>;
 
 beforeAll(async () => {
-  app = await buildApp({ catalogue, health, corsOrigins: ['http://localhost:3000'] });
+  app = await buildApp({ catalogue, carts: {} as never, health, corsOrigins: ['http://localhost:3000'] });
 });
 afterAll(() => app.close());
 beforeEach(() => vi.clearAllMocks());

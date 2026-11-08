@@ -31,7 +31,7 @@ export async function seedDatabase(pool: pg.Pool, data: DemoData, log: (msg: str
   const client = await pool.connect();
   try {
     await client.query('begin');
-    await client.query(`truncate ${[...TABLE_ORDER, 'audit_log'].join(', ')} restart identity cascade`);
+    await client.query(`truncate ${[...TABLE_ORDER, 'audit_log', 'cart_items', 'carts'].join(', ')} restart identity cascade`);
 
     for (const table of TABLE_ORDER) {
       await insertRows(client, table, data[table] as ReadonlyArray<Record<string, unknown>>);

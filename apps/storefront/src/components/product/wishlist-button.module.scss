@@ -1,0 +1,25 @@
+@use 'fw' as fw;
+
+.button {
+  background: rgb(255 255 255 / 0.85);
+
+  @include fw.hover {
+    background: var(--c-paper);
+  }
+}
+
+.saved {
+  color: var(--c-waid);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .saved svg {
+    animation: pop var(--dur-slow) var(--ease-out);
+  }
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.25);
+  }
+}

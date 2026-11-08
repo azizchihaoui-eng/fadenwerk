@@ -1,0 +1,103 @@
+@use 'fw' as fw;
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-tile);
+  background: var(--c-chalk);
+  overflow: hidden;
+}
+
+.visual {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .visual {
+    transform: scale(1.04);
+  }
+}
+
+.badge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-size: 11px;
+  padding: 2px 6px;
+}
+
+.low {
+  color: var(--c-warning);
+}
+
+.heart {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2; // above the stretched link
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.link {
+  text-decoration: none;
+
+  // Stretch the link over the whole card
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-tile);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--c-waid);
+      outline-offset: 4px;
+    }
+  }
+
+  @include fw.hover {
+    text-decoration: underline;
+  }
+}
+
+.colours {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--c-ink-muted);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}

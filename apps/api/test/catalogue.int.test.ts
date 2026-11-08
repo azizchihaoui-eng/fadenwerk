@@ -14,7 +14,7 @@ const list = (raw: Record<string, string> = {}) => repo().listProducts(productLi
 
 beforeAll(async () => {
   pool = createPool();
-  app = await buildApp({ catalogue: repo(), health: createHealthCheck(pool), corsOrigins: [], rateLimit: 10_000 });
+  app = await buildApp({ catalogue: repo(), carts: {} as never, health: createHealthCheck(pool), corsOrigins: [], rateLimit: 10_000 });
 });
 afterAll(async () => {
   await app.close();

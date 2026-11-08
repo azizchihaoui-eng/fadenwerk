@@ -6,29 +6,42 @@ and audited with [ShopCheck](../shopcheck).
 > **Demo shop.** Fadenwerk is a fictional brand. All products, customers, orders and chats are generated
 > demo data. No real payments, carriers or people.
 
-**Status:** milestone 1 of 6 (repo, database, demo data, design tokens, catalogue API).
-The storefront and admin are next. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
+**Status:** milestone 2 of 6 done (storefront: home, categories with filters, product page, search, bag, wishlist).
+Next: checkout, accounts and forms. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
 
 ## Stack
 
 | Part | Tech |
 | --- | --- |
+| Storefront | Next.js 16 (App Router, server components), React 19, TypeScript, SCSS modules + design tokens, Lucide icons |
 | API | Node 24, Fastify 5, TypeScript, Zod, PostgreSQL 17 |
-| Shared | Zod schemas, business rules and types used by API and both frontends; SCSS design tokens |
+| Shared | Zod schemas, business rules and types used by API and frontends; SCSS design tokens |
 | Database | Plain SQL migrations, small migration runner, seeded demo data |
-| Tests | Vitest (unit + integration against Postgres) |
+| Tests | Vitest (unit, integration against Postgres), React Testing Library |
 | Ops | Docker Compose, GitHub Actions |
-| Coming next | Next.js storefront (SCSS modules), Vite + React admin (TanStack Query), Playwright |
+| Coming next | Vite + React admin (TanStack Query), live chat over WebSockets, Playwright E2E |
 
 ```
 apps/
+  storefront/     Next.js shop (what customers see)
   api/            Fastify REST API
 packages/
-  shared/         Zod schemas, business rules (order workflow, returns, stock), types, design tokens
+  shared/         Zod schemas, business rules (order workflow, returns, stock, bag), types, design tokens
   db/             SQL migrations, migration runner, demo-data generator + seed
 ```
 
-## Run it locally
+## Run it
+
+### Everything in Docker
+
+```bash
+docker compose up -d --build   # db (port 5433), api (4000), storefront (3000)
+npm install && npm run db:seed # once: generate the demo data
+```
+
+Open http://localhost:3000.
+
+### Local development
 
 Needs Node ≥ 22.12 and Docker.
 
@@ -38,21 +51,39 @@ npm install
 npm run db:up               # Postgres in Docker on port 5433
 npm run db:seed             # migrate + generate ~120 products and 6 months of orders
 npm run dev:api             # http://localhost:4000/api/v1/health
+npm run dev:storefront      # http://localhost:3000
 ```
-
-Or run API and database together in Docker: `docker compose up --build`, then seed once with `npm run db:seed`.
 
 ### Useful scripts
 
 | Script | What it does |
 | --- | --- |
-| `npm test` | Unit tests in every package (no database needed) |
+| `npm test` | Unit and component tests in every package (no database needed) |
 | `npm run test:integration` | API tests against the seeded database |
 | `npm run typecheck` | TypeScript in every package |
+| `npm run build:storefront` | Production build of the shop |
 | `npm run check:styles` | Compiles the design tokens |
 | `npm run db:reset` | Drops everything and re-runs migrations (local databases only) |
 
 `SEED_NOW=2026-11-08T12:00:00Z npm run db:seed` pins the date the demo data is generated around, for repeatable screenshots.
+
+## Storefront
+
+- **Header:** announcement bar with a pause button, Women/Men switch, search with live suggestions
+  (ARIA combobox, `/` shortcut), mega menu (hover intent, Esc, click), mobile drill-down drawer.
+  The header shrinks while scrolling down.
+- **Category pages:** filters for size, colour, line, price and sale, with counts. The counts for one filter
+  ignore that filter's own selection. All filters live in the URL, so links can be shared and the back button
+  works. Controls update instantly while results load. Mobile gets a bottom sheet.
+- **Product page:** gallery, colour and size pickers built on native radios, stock per size ("2 left", sold out),
+  size guide dialog, sticky add-to-bag bar on mobile, details accordions, reviews, "complete the look",
+  Product JSON-LD with offer, rating and return policy.
+- **Bag:** drawer and page, quantities checked against stock, free-delivery progress. The bag lives server-side
+  behind an httpOnly cookie. Browser calls go through Next on the same origin, so there's no CORS.
+- **Wishlist:** works logged out (local storage on the device).
+- **Images:** generated garment illustrations in each product's colour, in the 3:4 frame photos will use later.
+- Accessible by construction: native `<dialog>` for drawers and sheets, visible focus, live-region announcements,
+  44px targets, `prefers-reduced-motion`. Checked at 375/768/1024/1440 with no horizontal scroll.
 
 ## API (v1)
 
@@ -63,6 +94,10 @@ Or run API and database together in Docker: `docker compose up --build`, then se
 | `GET /api/v1/products/:slug` | Product page data: colours with stock per size, reviews, "complete the look" |
 | `GET /api/v1/categories` | Category tree with product counts, per `department` |
 | `GET /api/v1/search/suggest?q=` | Search suggestions: products, categories, popular terms |
+| `GET /api/v1/cart` | The shopper's bag (from the `fw_cart` cookie) |
+| `POST /api/v1/cart/items` | Add `{ sku, quantity }`. Creates the bag and sets the cookie. `409` if not enough stock |
+| `PATCH /api/v1/cart/items/:sku` | Set `{ quantity }` (0 removes) |
+| `DELETE /api/v1/cart/items/:sku` | Remove a line |
 
 Invalid input gets a `400` with field-level messages. The same Zod schemas validate the storefront's URL state.
 
@@ -71,6 +106,7 @@ Invalid input gets a `400` with field-level messages. The same Zod schemas valid
 - **Order workflow:** paid → packed → shipped → delivered → refunded. Cancelling is only allowed before shipping.
 - **Returns:** only for delivered items, within 30 days of delivery. RMA flow: requested → received → inspected → refunded | rejected.
 - **Stock:** available = on hand − reserved. "n left" is shown at 3 or fewer. The database refuses negative stock and reservations above stock on hand.
+- **Bag:** never more than is in stock, and at most 10 per line. Lines show a warning if stock drops after adding.
 - **Delivery:** free from €60, otherwise €4.95.
 - **Revenue:** cancelled and refunded orders don't count.
 

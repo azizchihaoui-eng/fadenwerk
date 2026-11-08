@@ -1,5 +1,19 @@
-# Local development stack. Storefront and admin are added in milestones 2 and 4.
+# Local stack: database, API and storefront. The admin is added in milestone 4.
 services:
+  storefront:
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        API_URL: http://api:4000
+    environment:
+      API_URL: http://api:4000
+      NEXT_PUBLIC_SITE_URL: http://localhost:${STOREFRONT_PORT:-3000}
+    ports:
+      - "${STOREFRONT_PORT:-3000}:3000"
+    depends_on:
+      - api
+
   db:
     image: postgres:17-alpine
     environment:

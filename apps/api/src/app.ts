@@ -1,15 +1,22 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import { ZodError } from 'zod';
+import type { CartRepository } from './cart/repository';
 import type { CatalogueRepository } from './catalogue/repository';
+import { ApiError } from './errors';
 import type { HealthCheck } from './health';
+import { cartRoutes } from './routes/cart';
 import { catalogueRoutes } from './routes/catalogue';
 
 export interface AppDeps {
   catalogue: CatalogueRepository;
+  carts: CartRepository;
   health: HealthCheck;
   corsOrigins: string[];
+  /** Set the Secure flag on cookies (true behind HTTPS). */
+  secureCookies?: boolean;
   logger?: FastifyServerOptions['logger'];
   /** Requests per minute per IP. */
   rateLimit?: number;
@@ -22,10 +29,14 @@ export interface AppDeps {
 export async function buildApp(deps: AppDeps) {
   const app = Fastify({ logger: deps.logger ?? false });
 
-  await app.register(cors, { origin: deps.corsOrigins, credentials: true });
+  await app.register(cookie);
+  await app.register(cors, { origin: deps.corsOrigins, credentials: true, methods: ['GET', 'POST', 'PATCH', 'DELETE'] });
   await app.register(rateLimit, { max: deps.rateLimit ?? 300, timeWindow: '1 minute' });
 
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof ApiError) {
+      return reply.status(error.statusCode).send({ error: error.code, message: error.message, ...error.details });
+    }
     if (error instanceof ZodError) {
       return reply.status(400).send({
         error: 'invalid_request',
@@ -51,6 +62,7 @@ export async function buildApp(deps: AppDeps) {
   });
 
   await app.register(catalogueRoutes, { prefix: '/api/v1', catalogue: deps.catalogue });
+  await app.register(cartRoutes, { prefix: '/api/v1', carts: deps.carts, secureCookies: deps.secureCookies ?? false });
 
   return app;
 }

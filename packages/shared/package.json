@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Zod schemas, business rules, types and design tokens shared by API, storefront and admin.",
   "exports": {
     ".": "./src/index.ts",

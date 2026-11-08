@@ -1,5 +1,6 @@
 import { createPool } from '@fadenwerk/db';
 import { buildApp } from './app';
+import { createCartRepository } from './cart/repository';
 import { createCatalogueRepository } from './catalogue/repository';
 import { loadConfig } from './config';
 import { createHealthCheck } from './health';
@@ -9,8 +10,10 @@ const pool = createPool(config.DATABASE_URL);
 
 const app = await buildApp({
   catalogue: createCatalogueRepository(pool),
+  carts: createCartRepository(pool),
   health: createHealthCheck(pool),
   corsOrigins: config.CORS_ORIGINS,
+  secureCookies: config.SECURE_COOKIES,
   logger: { level: config.LOG_LEVEL },
 });
 

@@ -8,6 +8,10 @@ const envSchema = z.object({
     .string()
     .default('http://localhost:3000,http://localhost:5173')
     .transform((value) => value.split(',').map((o) => o.trim()).filter(Boolean)),
+  SECURE_COOKIES: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

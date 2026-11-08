@@ -1,0 +1,147 @@
+@use 'fw' as fw;
+
+.page {
+  padding-block: 32px 0;
+  display: grid;
+  gap: 32px;
+
+  @include fw.up(lg) {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+
+.title {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-weight: 750;
+  font-size: var(--t-h1);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.toc {
+  @include fw.up(lg) {
+    position: sticky;
+    top: calc(var(--header-main) + 24px);
+    align-self: start;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    @include fw.up(lg) {
+      display: grid;
+      gap: 2px;
+    }
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    text-decoration: none;
+
+    @include fw.up(lg) {
+      border: 0;
+      padding: 0;
+      border-radius: 0;
+      font-size: 15px;
+    }
+
+    @include fw.hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.prose {
+  display: grid;
+  gap: 48px;
+  max-width: 68ch;
+
+  section {
+    display: grid;
+    gap: 12px;
+    scroll-margin-top: 140px;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: var(--t-h2);
+    text-transform: uppercase;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    margin-top: 8px;
+  }
+
+  p,
+  li {
+    color: var(--c-ink-muted);
+  }
+
+  ul,
+  ol {
+    display: grid;
+    gap: 6px;
+    padding-left: 20px;
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    @include fw.tabular;
+
+    th,
+    td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--c-line);
+    }
+
+    th {
+      font: 500 12px var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--c-ink-muted);
+    }
+  }
+}
+
+.notice {
+  padding: 16px 20px;
+  border-left: 2px solid var(--c-waid);
+  background: var(--c-chalk);
+  border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+  color: var(--c-ink) !important;
+}
+
+.narrow {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 56ch;
+  padding-block: 48px 0;
+
+  p {
+    color: var(--c-ink-muted);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

@@ -42,6 +42,34 @@ export interface FacetOption {
   group?: string;
 }
 
+export interface CartLine {
+  sku: string;
+  productSlug: string;
+  name: string;
+  category: string;
+  colour: ColourRef;
+  size: string;
+  price: number;
+  compareAt: number | null;
+  quantity: number;
+  lineTotal: number;
+  /** Highest quantity that can be chosen right now (stock and the per-line limit). */
+  maxQuantity: number;
+  /** Set when stock dropped below the quantity in the bag since it was added. */
+  problem: 'out_of_stock' | 'not_enough_stock' | null;
+  image: ProductImage | null;
+}
+
+export interface Cart {
+  lines: CartLine[];
+  itemCount: number;
+  subtotal: number;
+  shipping: number;
+  total: number;
+  /** Cents still needed for free delivery; 0 once reached. */
+  freeShippingRemaining: number;
+}
+
 export interface HealthResponse {
   status: 'ok' | 'degraded';
   database: 'ok' | 'down';
@@ -108,7 +136,7 @@ export interface CategoryNode {
 }
 
 export interface SuggestResponse {
-  products: Array<Pick<ProductCard, 'slug' | 'name' | 'price' | 'compareAt' | 'image' | 'colours'>>;
+  products: Array<Pick<ProductCard, 'slug' | 'name' | 'category' | 'price' | 'compareAt' | 'image' | 'colours'>>;
   categories: Array<{ slug: string; name: string; productCount: number }>;
   terms: string[];
 }

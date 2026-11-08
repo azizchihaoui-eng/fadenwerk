@@ -121,6 +121,9 @@ Instrument Sans 600, page title `1.25rem`. Body text never goes below 14px; mono
 - **Breakpoints:** base 375 · `md` 768 · `lg` 1024 · `xl` 1440. Container max 1440, side gutter 16 / 24 / 32 / 48.
 - **Images:** product images are always **3:4**, on a `--c-chalk` background while loading, served as
   AVIF/WebP with `sizes`. The hero image uses `priority` (LCP); everything else is lazy-loaded.
+  **Until photos are chosen**, the storefront draws generated flat illustrations of each garment in its
+  colour (`apps/storefront/src/lib/illustrations.ts`): same 3:4 frame, so swapping in photos causes no
+  layout change. The campaign hero uses the same drawings on a woven, dyed ground.
 
 ---
 

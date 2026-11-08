@@ -12,6 +12,8 @@
   },
   "scripts": {
     "dev:api": "npm run dev -w @fadenwerk/api",
+    "dev:storefront": "npm run dev -w @fadenwerk/storefront",
+    "build:storefront": "npm run build -w @fadenwerk/storefront",
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:migrate": "npm run migrate -w @fadenwerk/db",
@@ -23,6 +25,7 @@
     "check:styles": "npm run check:styles -w @fadenwerk/shared"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@types/node": "^24.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
