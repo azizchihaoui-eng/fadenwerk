@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { LoginForm, safeNext } from '@/components/account/AuthForms';
+import { LoginForm } from '@/components/account/AuthForms';
+import { safeNext } from '@/lib/redirect';
 import { AuthPage } from '@/components/account/AuthPage';
 import { getSessionUser } from '@/lib/api';
 

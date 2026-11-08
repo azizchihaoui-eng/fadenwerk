@@ -7,7 +7,8 @@ import { useAccount } from '@/components/account/AccountProvider';
 import { useAnnounce } from '@/components/ui/Announcer';
 import { apiFetch } from '@/lib/client-api';
 
-type Outcome = { ok: true } | { ok: false; message: string };
+/** On a stock problem, `maxQuantity` is how many units are really available right now. */
+type Outcome = { ok: true } | { ok: false; message: string; error?: string; maxQuantity?: number };
 
 interface CartContextValue {
   cart: Cart;
@@ -52,7 +53,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setPending(sku);
     const result = await request();
     setPending(null);
-    if (!result.ok) return { ok: false, message: result.message };
+    if (!result.ok) return { ok: false, message: result.message, error: result.error, maxQuantity: result.maxQuantity };
     setCart(result.data);
     return { ok: true };
   }, []);

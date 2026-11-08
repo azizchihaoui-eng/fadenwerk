@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AccountProvider } from '@/components/account/AccountProvider';
-import { safeNext } from '@/components/account/AuthForms';
+import { safeNext } from '@/lib/redirect';
 import { ContactForm } from '@/components/forms/ContactForm';
 import { issuesToErrors, unflatten } from '@/components/forms/useForm';
 import { AnnouncerProvider } from '@/components/ui/Announcer';
@@ -38,6 +38,7 @@ describe('form helpers', () => {
     expect(safeNext('/account/orders/FW-10001')).toBe('/account/orders/FW-10001');
     expect(safeNext('https://evil.example')).toBe('/account');
     expect(safeNext('//evil.example')).toBe('/account');
+    expect(safeNext('/\\evil.example')).toBe('/account');
     expect(safeNext(undefined, '/checkout')).toBe('/checkout');
   });
 });

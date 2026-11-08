@@ -25,6 +25,10 @@ export const LINES = [
   { slug: 'basis', name: 'Basis', note: 'essentials' },
 ] as const;
 
+/** What checkout accepts (the mock provider recognises these card brands, plus invoice). Text only, no brand logos. */
+export const PAYMENT_METHODS = ['Visa', 'Mastercard', 'American Express', 'Invoice'] as const;
+export const PAYMENT_METHODS_TEXT = 'Pay by Visa, Mastercard or American Express, or on invoice within 14 days.';
+
 export const ANNOUNCEMENTS = ['Free delivery from €60', '30-day free returns', 'Spring sale: up to −30 % on selected styles'];
 
 export const TRENDING: ReadonlyArray<{ label: string; query: string; tone: string }> = [

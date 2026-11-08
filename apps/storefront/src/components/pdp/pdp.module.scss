@@ -29,10 +29,17 @@
 .galleryTrack {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 100%;
+  // The next image peeks in, which says "swipe" without words
+  grid-auto-columns: 84%;
+  gap: 4px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+  @include fw.focus-ring(var(--c-waid), -2px);
+
+  @include fw.up(md) {
+    grid-auto-columns: 60%;
+  }
 
   &::-webkit-scrollbar {
     display: none;
@@ -174,6 +181,8 @@
 }
 
 .swatch {
+  position: relative;
+  display: block;
   cursor: pointer;
 
   span[aria-hidden] {

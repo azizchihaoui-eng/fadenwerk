@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/Button';
 import { ChatIcon } from '@/components/ui/icons';
-import { OPEN_CHAT_EVENT } from './ChatWidget';
+import { OPEN_CHAT_EVENT } from './events';
 
 /** A regular button anywhere on the page that opens the chat panel. */
 export function OpenChatButton({ label = 'Open the live chat' }: { label?: string }) {

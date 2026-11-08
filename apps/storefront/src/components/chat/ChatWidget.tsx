@@ -10,10 +10,8 @@ import { Button, cx } from '@/components/ui/Button';
 import { ChatIcon, CloseIcon, SendIcon } from '@/components/ui/icons';
 import { apiFetch } from '@/lib/client-api';
 import formStyles from '@/components/forms/forms.module.scss';
+import { OPEN_CHAT_EVENT } from './events';
 import styles from './chat.module.scss';
-
-/** Other parts of the shop (help page, footer) open the chat with this event. */
-export const OPEN_CHAT_EVENT = 'fw:open-chat';
 
 /** Next's /api proxy doesn't carry WebSockets, so the socket goes straight to the API. */
 function socketUrl() {
@@ -249,7 +247,7 @@ function Conversation({
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const logRef = useRef<HTMLOListElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const lastTyping = useRef(0);
   const composerId = useId();
 
@@ -282,24 +280,26 @@ function Conversation({
 
   return (
     <>
-      <ol ref={logRef} className={styles.log} role="log" aria-live="polite" aria-label="Messages" tabIndex={0}>
-        {conversation.messages.map((m) => (
-          <li key={m.id} className={cx(styles.message, styles[m.sender])}>
-            {m.sender === 'staff' ? <span className={styles.author}>{m.staffName?.split(' ')[0] ?? 'Fadenwerk'}, Fadenwerk team</span> : null}
-            <p>{m.body}</p>
-            <span className={styles.meta}>
-              <span className="visually-hidden">{m.sender === 'customer' ? 'You, ' : ''}</span>
-              <time dateTime={m.createdAt}>{time(m.createdAt)}</time>
-              {m === lastOwn && m.readAt ? ' · Seen' : null}
-            </span>
-          </li>
-        ))}
-        {typing ? (
-          <li className={styles.typing}>
-            {typing} is typing<span aria-hidden="true">…</span>
-          </li>
-        ) : null}
-      </ol>
+      <div ref={logRef} className={styles.log} role="log" aria-live="polite" aria-label="Messages" tabIndex={0}>
+        <ol className={styles.messages}>
+          {conversation.messages.map((m) => (
+            <li key={m.id} className={cx(styles.message, styles[m.sender])}>
+              {m.sender === 'staff' ? <span className={styles.author}>{m.staffName?.split(' ')[0] ?? 'Fadenwerk'}, Fadenwerk team</span> : null}
+              <p>{m.body}</p>
+              <span className={styles.meta}>
+                <span className="visually-hidden">{m.sender === 'customer' ? 'You, ' : ''}</span>
+                <time dateTime={m.createdAt}>{time(m.createdAt)}</time>
+                {m === lastOwn && m.readAt ? ' · Seen' : null}
+              </span>
+            </li>
+          ))}
+          {typing ? (
+            <li className={styles.typing}>
+              {typing} is typing<span aria-hidden="true">…</span>
+            </li>
+          ) : null}
+        </ol>
+      </div>
       <form
         className={styles.composer}
         onSubmit={(e) => {

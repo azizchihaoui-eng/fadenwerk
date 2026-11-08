@@ -6,8 +6,11 @@ and audited with [ShopCheck](../shopcheck).
 > **Demo shop.** Fadenwerk is a fictional brand. All products, customers, orders and chats are generated
 > demo data. No real payments, carriers or people.
 
-**Status:** milestone 5 of 6 done (storefront, checkout, accounts, back office, deliveries, returns and live chat).
-Next: polish, accessibility and responsive QA, Playwright E2E tests and the ShopCheck audit.
+![Fadenwerk demo: browsing and filtering, product page, bag, checkout, back office, returns queue and a live chat between a phone and the inbox](docs/demo.gif)
+
+**Status:** all six milestones done. Storefront, checkout, accounts, back office, deliveries, returns and live chat,
+covered by unit, integration and end-to-end tests, WCAG 2.2 AA checked on every page, ShopCheck score **97–98/100**
+(product photos and mobile blocking time are open, see [ShopCheck audit](#shopcheck-audit)).
 
 **Try it:** sign in as the demo customer `demo@fadenwerk.example` / `fadenwerk-demo` (invented order history), or check out as a
 guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.
@@ -24,9 +27,9 @@ guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000
 | API | Node 24, Fastify 5, TypeScript, Zod, PostgreSQL 17, WebSockets (`@fastify/websocket`) for live chat |
 | Shared | Zod schemas, business rules and types used by API and frontends; SCSS design tokens |
 | Database | Plain SQL migrations, small migration runner, seeded demo data |
-| Tests | Vitest (unit, integration against Postgres), React Testing Library |
+| Tests | Vitest (unit, integration against Postgres), React Testing Library, Playwright |
 | Ops | Docker Compose, GitHub Actions |
-| Coming next | Playwright E2E, ShopCheck audit |
+| E2E | Playwright (buy, return, chat flows), axe-core accessibility checks, ShopCheck audit |
 
 ```
 apps/
@@ -69,10 +72,13 @@ npm run dev:admin           # http://localhost:5173
 | --- | --- |
 | `npm test` | Unit and component tests in every package (no database needed) |
 | `npm run test:integration` | API tests against the seeded database |
+| `npm run test:e2e` | Playwright against the running stack: buy, return and chat flows, plus axe accessibility checks on every page |
 | `npm run typecheck` | TypeScript in every package |
 | `npm run build:storefront` | Production build of the shop |
 | `npm run check:styles` | Compiles the design tokens |
 | `npm run db:reset` | Drops everything and re-runs migrations (local databases only) |
+
+`node scripts/record-demo.mjs && python scripts/frames-to-gif.py` re-records `docs/demo.gif` from the running stack (Pillow, no ffmpeg).
 
 `SEED_NOW=2026-11-08T12:00:00Z npm run db:seed` pins the date the demo data is generated around, for repeatable screenshots.
 
@@ -187,3 +193,51 @@ Invalid input gets a `400` with field-level messages. The same Zod schemas valid
 121 original products in 4 lines (Werk, Atelier, Feld, Basis), about 1,200 SKUs with realistic stock gaps, 1,800 customers,
 about 9,800 orders over 6 months across 4 sales channels, and the deliveries, returns and support chats that belong to those orders.
 Carriers are invented and tracking is simulated.
+
+## Tests
+
+| Layer | Tool | What |
+| --- | --- | --- |
+| Business rules | Vitest | Order workflow, stock, bag limits, checkout totals, return window and refund amounts, permissions per role, chat input |
+| API | Vitest + Fastify inject, real Postgres | Every route incl. validation, sessions, CSRF origin check, rate limits, stock reservation, refunds, and the chat WebSockets |
+| Components | React Testing Library | Forms and error summaries, return form, chat widget, size picker, back-office navigation by role, charts |
+| End to end | Playwright | A guest buys (declined card first) and the warehouse packs; a customer returns, the warehouse receives, support refunds; a guest on a phone chats live with support using a ready-made answer |
+| Accessibility | Playwright + axe-core | WCAG 2.2 A/AA on all storefront pages (incl. bag, checkout, account, chat panel) and every back-office page and detail page in light and dark theme; no sideways scrolling at 375 px |
+
+CI runs all of it: the E2E job builds the Docker stack, seeds it and runs Playwright.
+
+## ShopCheck audit
+
+[ShopCheck](../shopcheck) (24 shop rules + axe + Core Web Vitals, mobile 375 px and desktop 1440 px) on the production build:
+
+| | Before polish | Now |
+| --- | --- | --- |
+| Overall | 91 | **97–98** |
+| Performance | 98 | 98–100 |
+| Accessibility | 99 | 100 |
+| SEO | 99 | 100 |
+| Shop UX | 74 | 92 |
+
+What the first audit found, and what changed:
+
+- **Price and "Add to bag" below the first mobile screen** → the gallery lets the next image peek in, and the sticky bar with
+  name, price and "Add to bag" shows whenever the main button is out of view (including on arrival).
+- **Payment methods not shown** → listed on the product page ("Delivery, returns & payment") and in the footer, as text (no third-party logos).
+- **Small tap targets** → size and colour radios now cover their whole tile; newsletter options became 36 px pill chips; product names have a 24 px minimum.
+- **Swipe gallery not keyboard-scrollable** → focusable, with a visible focus ring.
+- **Missing canonical URL** on the home page (and help, legal pages).
+
+**Still open: "Product image is too small"** (high). ShopCheck looks for an `<img>` product photo on the first screen;
+the gallery shows the generated garment illustrations as inline SVG. It passes once the licensed photos are added
+(`UNSPLASH_ACCESS_KEY` → `node scripts/unsplash.mjs`). Swapping the SVG for an `<img>` only to pass the rule would hide the real gap, so it stays visible.
+
+**Borderline: blocking time on the mobile home page.** ShopCheck runs mobile with a 4× CPU slowdown; total blocking time
+lands at 130–310 ms over repeated runs against a 200 ms threshold, so it passes or fails from run to run. The cost is the
+first hydration of the shared shell (framework, header, menus, footer), not page content: a near-empty legal page measures the same.
+Lazy-loading the chat widget and the newsletter form made no measurable difference, so those changes weren't kept.
+Next step: find out why the validation library (~100 KB) is in every page's bundle (likely the `@fadenwerk/shared` barrel export) and split it out.
+
+**Not audited:** the category and bag pages. ShopCheck finds pages by URL patterns (`/category/…`, `/collections/…`);
+`/women/shirts` doesn't match, and `/cart` is disallowed in `robots.txt` (on purpose, it's a personal page). Both are ShopCheck
+discovery limits worth fixing there, not reasons to change the shop's URLs. The axe tests above cover those pages instead.
+

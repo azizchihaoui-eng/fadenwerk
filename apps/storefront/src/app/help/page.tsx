@@ -9,6 +9,7 @@ import styles from '@/components/content/content.module.scss';
 export const metadata: Metadata = {
   title: 'Help: delivery, returns and sizes',
   description: `Delivery in 2–4 working days, free from ${formatPrice(FREE_SHIPPING_THRESHOLD_CENTS)}. Free returns within ${RETURN_WINDOW_DAYS} days.`,
+  alternates: { canonical: '/help' },
 };
 
 const SECTIONS = [

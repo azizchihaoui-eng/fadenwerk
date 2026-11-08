@@ -166,8 +166,16 @@ export function InventoryPage() {
           </label>
         </div>
         <p className={cx(ui.muted, styles.legendRow)}>
-          <span className={cx(styles.cellKey, styles.cell_ok)} /> In stock <span className={cx(styles.cellKey, styles.cell_low)} /> {LOW_STOCK_ALERT} or fewer{' '}
-          <span className={cx(styles.cellKey, styles.cell_out)} /> Sold out {canRestock ? '· Select a size to book incoming stock.' : ''}
+          <span className={styles.legendItem}>
+            <span className={cx(styles.cellKey, styles.cell_ok)} /> In stock
+          </span>
+          <span className={styles.legendItem}>
+            <span className={cx(styles.cellKey, styles.cell_low)} /> {LOW_STOCK_ALERT} or fewer
+          </span>
+          <span className={styles.legendItem}>
+            <span className={cx(styles.cellKey, styles.cell_out)} /> Sold out
+          </span>
+          {canRestock ? <span>Select a size to book incoming stock.</span> : null}
         </p>
 
         {query.isError ? <ErrorState error={query.error} onRetry={() => query.refetch()} /> : null}
@@ -184,7 +192,8 @@ export function InventoryPage() {
                 </span>
                 <span className={cx(ui.muted, 'tabular', styles.productTotal)}>{number(row.totalAvailable)} available</span>
               </header>
-              <div className={styles.matrixWrap}>
+              {/* Scrolls sideways on phones; without restock buttons inside, the wrapper itself takes keyboard focus */}
+              <div className={styles.matrixWrap} tabIndex={canRestock ? undefined : 0} role={canRestock ? undefined : 'region'} aria-label={canRestock ? undefined : `Stock of ${row.name}`}>
                 <table className={styles.matrix}>
                   <caption className="visually-hidden">Stock of {row.name} by colour and size</caption>
                   <thead>

@@ -617,20 +617,28 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 6px 16px;
   margin: 12px 0 4px;
+}
+
+// A colour key and its word stay together when the row wraps
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .cellKey {
   display: inline-block;
   width: 12px;
   height: 12px;
-  margin-left: 8px;
   border-radius: 3px;
 }
 
 .inventory {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 8px;
 }
@@ -659,6 +667,8 @@
 
 .matrixWrap {
   overflow-x: auto;
+  border-radius: 6px;
+  @include fw.focus-ring(var(--a-waid), 2px);
 }
 
 .matrix {
@@ -838,12 +848,12 @@
 
 .return_refunded {
   color: var(--a-success);
-  background: color-mix(in srgb, var(--a-success) 12%, transparent);
+  background: color-mix(in srgb, var(--a-success) 10%, var(--a-surface));
 }
 
 .return_rejected {
   color: var(--a-danger);
-  background: color-mix(in srgb, var(--a-danger) 12%, transparent);
+  background: color-mix(in srgb, var(--a-danger) 12%, var(--a-surface));
 }
 
 .rejected {

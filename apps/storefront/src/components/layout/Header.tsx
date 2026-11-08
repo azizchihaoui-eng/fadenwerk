@@ -51,6 +51,8 @@ export function rememberDepartment(dept: ShopDepartment) {
   document.cookie = `${DEPARTMENT_COOKIE}=${dept}; path=/; max-age=31536000; samesite=lax`;
 }
 
+const itemCount = (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`;
+
 export function Header({ categories, initialDepartment }: { categories: CategoryTree; initialDepartment: ShopDepartment }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -162,28 +164,42 @@ export function Header({ categories, initialDepartment }: { categories: Category
           <SearchBox department={department} className={styles.search} />
 
           <nav className={styles.actions} aria-label="Your account">
-            <Link href="/account" className={cx(styles.action, styles.accountAction)} aria-label={user ? `Your account, ${user.name}` : 'Sign in'}>
+            {/* Names come from the visible words plus hidden detail, so voice control ("click Bag") matches what's on screen */}
+            <Link href="/account" className={cx(styles.action, styles.accountAction)}>
               <UserIcon size={22} />
-              <span aria-hidden="true">{user ? user.name.split(' ')[0] : 'Sign in'}</span>
+              <span className={styles.label}>{user ? user.name.split(' ')[0] : 'Sign in'}</span>
+              {user ? <span className="visually-hidden">, your account</span> : null}
             </Link>
-            <Link href="/wishlist" className={styles.action} aria-label={`Wishlist, ${wishlist.items.length} items`}>
+            <Link href="/wishlist" className={styles.action}>
               <HeartIcon size={22} />
-              <span aria-hidden="true">Wishlist</span>
+              <span className={styles.label}>Wishlist</span>
+              <span className="visually-hidden">, {itemCount(wishlist.items.length)}</span>
               {wishlist.items.length > 0 ? (
                 <span className={cx(styles.badge, styles.badgeQuiet)} aria-hidden="true">
                   {wishlist.items.length}
                 </span>
               ) : null}
             </Link>
-            <button type="button" className={styles.action} onClick={openCart} aria-label={`Bag, ${cart.itemCount} items`} aria-haspopup="dialog">
+            {/* A real link to the bag page; a plain click opens the drawer instead */}
+            <Link
+              href="/cart"
+              className={styles.action}
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                openCart();
+              }}
+            >
               <BagIcon size={22} />
-              <span aria-hidden="true">Bag</span>
+              <span className={styles.label}>Bag</span>
+              <span className="visually-hidden">, {itemCount(cart.itemCount)}</span>
               {cart.itemCount > 0 ? (
                 <span className={styles.badge} aria-hidden="true">
                   {cart.itemCount}
                 </span>
               ) : null}
-            </button>
+            </Link>
           </nav>
         </div>
 

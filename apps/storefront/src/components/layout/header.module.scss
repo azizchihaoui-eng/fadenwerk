@@ -240,17 +240,16 @@
     background: var(--c-chalk);
   }
 
-  > span:not(.badge) {
-    display: none;
-  }
-
   @include fw.up(lg) {
     min-width: 64px;
     height: 56px;
+  }
+}
 
-    > span:not(.badge) {
-      display: block;
-    }
+// The word under the icon: shown from lg, still read out (and part of the name) on smaller screens
+.label {
+  @include fw.down(lg) {
+    @include fw.visually-hidden;
   }
 }
 

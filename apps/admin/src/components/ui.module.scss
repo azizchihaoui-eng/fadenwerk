@@ -71,6 +71,8 @@
 // ---------- Cards & headers ----------
 .card {
   display: grid;
+  // One column that may shrink: wide content (tables, stock grids) scrolls inside, not the page
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-content: start;
   min-width: 0;
@@ -163,7 +165,7 @@
 
 .pill_delivered {
   color: var(--a-success);
-  background: color-mix(in srgb, var(--a-success) 12%, transparent);
+  background: color-mix(in srgb, var(--a-success) 10%, var(--a-surface));
 }
 
 .pill_cancelled,
@@ -174,7 +176,7 @@
 
 .pill_late {
   color: var(--a-warning);
-  background: color-mix(in srgb, var(--a-warning) 14%, transparent);
+  background: color-mix(in srgb, var(--a-warning) 14%, var(--a-surface));
 }
 
 .channel {

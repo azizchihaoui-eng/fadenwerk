@@ -197,15 +197,20 @@
 // ---------- Messages ----------
 .log {
   flex: 1;
+  margin: 0;
+  padding: 20px 16px;
+  overflow-y: auto;
+  background: var(--c-chalk);
+  @include fw.focus-ring(var(--c-waid), -2px);
+}
+
+.messages {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin: 0;
-  padding: 20px 16px;
-  overflow-y: auto;
+  padding: 0;
   list-style: none;
-  background: var(--c-chalk);
-  @include fw.focus-ring(var(--c-waid), -2px);
 }
 
 .message {

@@ -43,7 +43,13 @@ export function NewsletterForm() {
             { value: 'men', label: 'Men' },
           ].map((o) => (
             <label key={o.value}>
-              <input type="radio" name="newsletter-department" checked={form.values.department === o.value} onChange={() => form.set('department', o.value)} />
+              <input
+                type="radio"
+                className="input-cover"
+                name="newsletter-department"
+                checked={form.values.department === o.value}
+                onChange={() => form.set('department', o.value)}
+              />
               {o.label}
             </label>
           ))}

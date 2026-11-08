@@ -41,3 +41,35 @@ jobs:
         env:
           SEED_NOW: 2026-11-08T12:00:00Z
       - run: npm run test:integration
+
+  # Buy, return and chat flows in a real browser against the Docker stack
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check
+    env:
+      DATABASE_URL: postgres://fadenwerk:fadenwerk@localhost:5433/fadenwerk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start the stack
+        run: docker compose up -d --build
+      - name: Seed demo data
+        run: npm run db:seed
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for storefront and back office
+        run: |
+          for url in http://localhost:3000 http://localhost:5173 http://localhost:4000/api/v1/health; do
+            for i in $(seq 1 60); do curl -fs "$url" > /dev/null && break; sleep 2; done
+          done
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+      - if: failure()
+        run: docker compose logs api storefront

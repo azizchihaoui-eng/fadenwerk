@@ -6,7 +6,8 @@ import { Breadcrumbs } from '@/components/listing/ProductListing';
 import { ProductCard } from '@/components/product/ProductCard';
 import { ProductView } from '@/components/pdp/ProductView';
 import { Stars } from '@/components/ui/Stars';
-import { ReturnIcon, TruckIcon } from '@/components/ui/icons';
+import { CardIcon, ReturnIcon, TruckIcon } from '@/components/ui/icons';
+import { PAYMENT_METHODS_TEXT } from '@/lib/site';
 import { cx } from '@/components/ui/Button';
 import { getProduct } from '@/lib/api';
 import { listingPath } from '@/lib/listing';
@@ -113,13 +114,16 @@ function Details({ product }: { product: ProductDetail }) {
         </ul>
       </details>
       <details>
-        <summary>Delivery &amp; returns</summary>
+        <summary>Delivery, returns &amp; payment</summary>
         <ul className={styles.service}>
           <li>
             <TruckIcon size={18} /> Delivery in 2–4 working days. Free from €60, otherwise €4.95.
           </li>
           <li>
-            <ReturnIcon size={18} /> Free returns within 30 days of delivery. Start a return from your account.
+            <ReturnIcon size={18} /> Free returns within 30 days of delivery. Start a return from your order page.
+          </li>
+          <li>
+            <CardIcon size={18} /> {PAYMENT_METHODS_TEXT}
           </li>
         </ul>
       </details>

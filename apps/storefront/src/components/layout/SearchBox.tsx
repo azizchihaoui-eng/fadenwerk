@@ -42,6 +42,15 @@ export function SearchBox({ department, className }: { department: ShopDepartmen
   const uid = useId();
   const listId = `${uid}-list`;
   const inputRef = useRef<HTMLInputElement>(null);
+  // A cut-off hint ("Search lin") looks broken: in a narrow box, just say "Search"
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    const observer = new ResizeObserver(([entry]) => setNarrow((entry?.contentRect.width ?? 999) < 250));
+    observer.observe(input);
+    return () => observer.disconnect();
+  }, []);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -209,7 +218,7 @@ export function SearchBox({ department, className }: { department: ShopDepartmen
           aria-activedescendant={showPanel && active >= 0 ? optionId(active) : undefined}
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Search linen shirts, sneakers, lines…"
+          placeholder={narrow ? 'Search' : 'Search linen shirts, sneakers, lines…'}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

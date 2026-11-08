@@ -102,7 +102,7 @@ function Conversation({ id, filter }: { id: number; filter: ChatFilter }) {
   const typing = useCustomerTyping(id);
   const query = useQuery({ queryKey: ['chat', id], queryFn: () => api<StaffChatDetail>(`/admin/chats/${id}`) });
   const chat = query.data;
-  const logRef = useRef<HTMLOListElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
 
   const refreshLists = () => {
     client.invalidateQueries({ queryKey: ['chats'] });
@@ -183,15 +183,17 @@ function Conversation({ id, filter }: { id: number; filter: ChatFilter }) {
           </div>
         </header>
 
-        <ol ref={logRef} className={styles.log} role="log" aria-live="polite" aria-label={`Messages with ${chat.customerName}`} tabIndex={0}>
-          {chat.messages.map((m, i) => {
-            const newDay = i === 0 || new Date(m.createdAt).toDateString() !== new Date(chat.messages[i - 1]!.createdAt).toDateString();
-            return (
-              <MessageRow key={m.id} message={m} dayLabel={newDay ? date(m.createdAt) : null} seen={m === lastStaff && !!m.readAt} />
-            );
-          })}
-          {typing ? <li className={styles.typing}>{chat.customerName.split(' ')[0]} is typing…</li> : null}
-        </ol>
+        <div ref={logRef} className={styles.log} role="log" aria-live="polite" aria-label={`Messages with ${chat.customerName}`} tabIndex={0}>
+          <ol className={styles.messages}>
+            {chat.messages.map((m, i) => {
+              const newDay = i === 0 || new Date(m.createdAt).toDateString() !== new Date(chat.messages[i - 1]!.createdAt).toDateString();
+              return (
+                <MessageRow key={m.id} message={m} dayLabel={newDay ? date(m.createdAt) : null} seen={m === lastStaff && !!m.readAt} />
+              );
+            })}
+            {typing ? <li className={styles.typing}>{chat.customerName.split(' ')[0]} is typing…</li> : null}
+          </ol>
+        </div>
 
         {chat.status === 'open' ? (
           <Composer chat={chat} onSent={refreshLists} />

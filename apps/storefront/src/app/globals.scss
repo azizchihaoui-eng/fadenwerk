@@ -138,6 +138,18 @@ dialog::backdrop {
   @include fw.care-label;
 }
 
+/* A radio or checkbox laid invisibly over its whole label: the label's look stays custom,
+   while the native control itself is the full-size touch target (WCAG 2.5.8). Parent needs position: relative. */
+.input-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .skip-link {
   position: absolute;
   left: 16px;

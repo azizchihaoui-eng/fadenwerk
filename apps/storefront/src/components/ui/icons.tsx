@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   CircleHelp,
   Heart,
   Menu,
@@ -41,6 +42,7 @@ export const CheckIcon = make(Check);
 export const ChevronDownIcon = make(ChevronDown);
 export const ChevronLeftIcon = make(ChevronLeft);
 export const ChevronRightIcon = make(ChevronRight);
+export const CardIcon = make(CreditCard);
 export const HelpIcon = make(CircleHelp);
 export const HeartIcon = make(Heart);
 export const MenuIcon = make(Menu);

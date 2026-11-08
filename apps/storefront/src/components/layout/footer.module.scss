@@ -125,3 +125,30 @@
     padding: 1px 5px;
   }
 }
+
+// Payment methods as plain text tags: no third-party logos in this project
+.payment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 3px 8px;
+    border: 1px solid var(--c-line);
+    border-radius: 6px;
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}

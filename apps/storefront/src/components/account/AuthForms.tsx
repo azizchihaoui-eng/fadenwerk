@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNext } from '@/lib/redirect';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -11,9 +12,6 @@ import { Button } from '@/components/ui/Button';
 import { useAccount } from './AccountProvider';
 
 /** Only same-site paths, so ?next= can't send someone to another website. */
-export function safeNext(next: string | null | undefined, fallback = '/account'): string {
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
-}
 
 export function LoginForm({ next }: { next?: string }) {
   const { login } = useAccount();

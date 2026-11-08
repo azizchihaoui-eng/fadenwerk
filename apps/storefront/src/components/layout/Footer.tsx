@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { NewsletterForm } from '@/components/forms/NewsletterForm';
 import { ChatIcon, ReturnIcon, TruckIcon } from '@/components/ui/icons';
+import { PAYMENT_METHODS } from '@/lib/site';
 import styles from './footer.module.scss';
 
 const COLUMNS = [
@@ -57,7 +58,7 @@ export function Footer() {
             <ReturnIcon size={22} />
             <span>
               <strong>30-day free returns</strong>
-              Start a return from your account
+              Start a return from your order page
             </span>
           </p>
           <p>
@@ -95,6 +96,14 @@ export function Footer() {
           <span className="care-label">Demo shop</span> Fadenwerk is a fictional brand built as a portfolio project. Products,
           customers and orders are invented; payments are test-only.
         </p>
+        <div className={styles.payment}>
+          <p id="footer-payment">We accept</p>
+          <ul aria-labelledby="footer-payment">
+            {PAYMENT_METHODS.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
         <p>© {new Date().getFullYear()} Fadenwerk</p>
       </div>
     </footer>

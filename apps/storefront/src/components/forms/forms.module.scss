@@ -222,23 +222,38 @@ textarea.input {
   div {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 18px;
+    gap: 8px;
   }
 
+  // Pill chips: the whole pill is the radio (the input covers it)
   label {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 32px;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid var(--c-field);
+    border-radius: var(--radius-pill);
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-  }
 
-  input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--c-waid);
+    @include fw.hover {
+      &:hover {
+        border-color: var(--c-ink);
+      }
+    }
+
+    &:has(input:checked) {
+      border-color: var(--c-ink);
+      background: var(--c-ink);
+      color: var(--c-on-ink);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--c-waid);
+      outline-offset: 3px;
+    }
   }
 }
 

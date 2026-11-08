@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import type { ProductCard, ProductDetail, ProductImage } from '@fadenwerk/shared';
+import { stockInfo, type ProductCard, type ProductDetail, type ProductImage, type SizeAvailability, type StockInfo } from '@fadenwerk/shared';
 import { useCart } from '@/components/cart/CartProvider';
 import { WishlistButton } from '@/components/product/WishlistButton';
 import { PhotoCredit, ProductPhoto } from '@/components/product/ProductPhoto';
@@ -43,14 +43,16 @@ function Gallery({ product, colour }: { product: ProductDetail; colour: ProductD
     if (!el) return;
     el.scrollTo({ left: 0 });
     setIndex(0);
-    const onScroll = () => setIndex(Math.round(el.scrollLeft / el.clientWidth));
+    // Slides are narrower than the track on phones (the next image peeks in), so measure one slide
+    const onScroll = () => setIndex(Math.round(el.scrollLeft / ((el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth)));
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [colour.slug]);
 
   return (
     <div className={styles.gallery}>
-      <ul role="list" ref={track} className={styles.galleryTrack} aria-label={`Images of ${product.name}`}>
+      {/* Focusable so keyboard users can scroll the swipe gallery with the arrow keys */}
+      <ul role="list" ref={track} className={styles.galleryTrack} aria-label={`Images of ${product.name}`} tabIndex={0}>
         {views.map((v, i) => (
           <li key={v.key} className={styles.galleryItem} style={v.ground ? { background: `color-mix(in srgb, ${v.ground} 22%, #f2f3f6)` } : undefined}>
             {'photo' in v ? (
@@ -139,9 +141,15 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
   const sizeFieldset = useRef<HTMLFieldSetElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
 
-  const size = colour.sizes.find((s) => s.code === sizeCode) ?? null;
+  // The page is cached for a few seconds, so stock can be slightly out of date. When the bag
+  // refuses an add, it tells us what's really left, and the size picker shows that from then on.
+  const [liveStock, setLiveStock] = useState<Record<string, number>>({});
+  const stockOf = (s: SizeAvailability): StockInfo => (s.sku in liveStock ? stockInfo(liveStock[s.sku]!) : s.stock);
+  const sizes = colour.sizes.map((s) => ({ ...s, stock: stockOf(s) }));
+
+  const size = sizes.find((s) => s.code === sizeCode) ?? null;
   const soldOut = size?.stock.level === 'out';
-  const allSoldOut = colour.sizes.every((s) => s.stock.level === 'out');
+  const allSoldOut = sizes.every((s) => s.stock.level === 'out');
 
   // Keep the chosen colour in the URL so the link can be shared
   const chooseColour = (slug: string) => {
@@ -153,7 +161,8 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
     if (oneSize) setSizeCode(product.colours.find((c) => c.slug === slug)?.sizes[0]?.code ?? null);
   };
 
-  // Mobile: show a sticky add-to-bag bar once the main button has scrolled out of view
+  // Mobile: show a sticky add-to-bag bar (name, price, button) whenever the main button is out of view,
+  // so price and "Add to bag" are on the first screen even though the gallery comes first
   // (A scroll check rather than IntersectionObserver: a fast fling can jump past the button
   // without it ever intersecting, and the observer would then never fire.)
   useEffect(() => {
@@ -162,7 +171,7 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const rect = addButton.current?.getBoundingClientRect();
-        setShowSticky(rect ? rect.bottom < 0 : false);
+        setShowSticky(rect ? rect.bottom < 0 || rect.top > window.innerHeight : false);
       });
     };
     check();
@@ -193,7 +202,13 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
     setAdding(true);
     const outcome = await cart.add(size.sku, 1, `${product.name}, ${colour.name}, size ${size.label}`);
     setAdding(false);
-    if (!outcome.ok) setError(outcome.message);
+    if (!outcome.ok) {
+      const available = outcome.error === 'out_of_stock' ? 0 : outcome.error === 'not_enough_stock' ? outcome.maxQuantity : undefined;
+      if (available !== undefined) setLiveStock((prev) => ({ ...prev, [size.sku]: available }));
+      const inBag = cart.cart.lines.find((l) => l.sku === size.sku)?.quantity ?? 0;
+      // "Only 2 left" reads wrong when both are already in the bag
+      setError(available !== undefined && available > 0 && inBag >= available ? `You already have all ${available} available in your bag.` : outcome.message);
+    }
     else {
       setAdded(true);
       setTimeout(() => setAdded(false), 2000);
@@ -247,7 +262,7 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
                     value={c.slug}
                     checked={c.slug === colour.slug}
                     onChange={() => chooseColour(c.slug)}
-                    className="visually-hidden"
+                    className="input-cover"
                   />
                   <span style={{ background: c.hex }} aria-hidden="true" />
                   <span className="visually-hidden">{c.name}</span>
@@ -267,7 +282,7 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
                 <SizeGuide product={product} />
               </div>
               <div className={styles.sizes}>
-                {colour.sizes.map((s) => {
+                {sizes.map((s) => {
                   const label = s.label.replace('EU ', '');
                   const status = s.stock.level === 'out' ? 'sold out' : s.stock.level === 'low' ? `only ${s.stock.left} left` : 'in stock';
                   return (
@@ -281,7 +296,7 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
                           setSizeCode(s.code);
                           setError(null);
                         }}
-                        className="visually-hidden"
+                        className="input-cover"
                         aria-label={`${label}, ${status}`}
                       />
                       <span aria-hidden="true">{label}</span>
@@ -326,7 +341,7 @@ export function ProductView({ product, initialColour, details }: ProductViewProp
           <Price price={product.price} compareAt={product.compareAt} />
         </div>
         <Button size="small" onClick={addToBag} disabled={adding || soldOut || allSoldOut} tabIndex={showSticky ? 0 : -1}>
-          {size ? (adding ? 'Adding…' : buttonLabel) : 'Choose size'}
+          {adding ? 'Adding…' : buttonLabel}
         </Button>
       </div>
     </div>

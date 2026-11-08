@@ -55,7 +55,7 @@ copy any real shop.
 | `--c-waid` | `#2E45C8` | **The thread**: focus, selection, links, progress, sale % | 7.5:1 on paper |
 | `--c-waid-tint` | `#E8EBFB` | Selected chip background | – |
 | `--c-success` | `#1E7A4C` | In stock, delivered | 5.4:1 |
-| `--c-warning` | `#9A5B00` | Low stock, late | 5.6:1 |
+| `--c-warning` | `#8A5100` | Low stock, late | 6.4:1 (5.3:1 on its own 14% tint) |
 | `--c-danger` | `#B42318` | Errors, out of stock | 6.5:1 |
 
 Rules: the primary CTA ("Add to bag", "Pay") is **ink**, not blue. Blue means "you are here / selected
@@ -73,7 +73,7 @@ muted price + a blue `−30 %` care label. No red for sale prices.
 | `--a-ink-muted` | `#5D6068` | `#A3A6AE` |
 | `--a-line` | `#E3E5EA` | `#2A2C35` |
 | `--a-waid` | `#2E45C8` | `#8C9BFF` |
-| `--a-success` / `warning` / `danger` | `#1E7A4C` / `#9A5B00` / `#B42318` | `#4CC38A` / `#E2A33B` / `#F07167` |
+| `--a-success` / `warning` / `danger` | `#1E7A4C` / `#8A5100` / `#B42318` | `#4CC38A` / `#E2A33B` / `#F07167` |
 
 **Channel colours** (charts only; always paired with a direct label):
 Light: Web `#2E45C8` · Mobile web `#6F84E0` · Marketplace `#B7791F` · Social `#1F8A70`.

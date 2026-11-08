@@ -4,7 +4,7 @@ import type { ImageCredit } from '@fadenwerk/shared';
 import { cx } from '@/components/ui/Button';
 import styles from '@/components/content/content.module.scss';
 
-export const metadata: Metadata = { title: 'Image credits' };
+export const metadata: Metadata = { title: 'Image credits', alternates: { canonical: '/legal/image-credits' } };
 
 // Rendered on request: the list comes from the API, which isn't running while the image is built.
 export const dynamic = 'force-dynamic';
