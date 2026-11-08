@@ -56,8 +56,11 @@ export function CartDrawer() {
             </div>
             <footer className={styles.drawerFoot}>
               <CartSummary />
-              <ButtonLink href="/cart" full onClick={close}>
-                View bag and check out
+              <ButtonLink href="/checkout" full onClick={close}>
+                Check out
+              </ButtonLink>
+              <ButtonLink href="/cart" full variant="secondary" onClick={close}>
+                View bag
               </ButtonLink>
               <p className={cx(styles.note)}>Free returns within 30 days.</p>
             </footer>

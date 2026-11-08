@@ -1,5 +1,6 @@
 import type { Department } from './catalogue';
 import type { StockInfo } from './stock';
+import type { OrderStatus } from './orders';
 
 /** API response shapes shared by the API and both frontends. All prices are integer cents. */
 
@@ -68,6 +69,88 @@ export interface Cart {
   total: number;
   /** Cents still needed for free delivery; 0 once reached. */
   freeShippingRemaining: number;
+}
+
+// ---------- Accounts & orders ----------
+
+export interface SessionUser {
+  id: number;
+  name: string;
+  email: string;
+  role: 'customer' | 'admin' | 'support' | 'warehouse';
+}
+
+export interface Address {
+  id: number;
+  name: string;
+  line1: string;
+  line2: string | null;
+  postalCode: string;
+  city: string;
+  country: string;
+  isDefault: boolean;
+}
+
+export interface OrderItem {
+  productSlug: string;
+  name: string;
+  category: string;
+  colour: string;
+  colourHex: string;
+  size: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface OrderSummary {
+  number: string;
+  placedAt: string;
+  status: OrderStatus;
+  total: number;
+  itemCount: number;
+  preview: Array<{ name: string; category: string; colourHex: string }>;
+}
+
+export interface TrackingEvent {
+  status: string;
+  description: string;
+  location: string | null;
+  occurredAt: string;
+}
+
+export interface OrderDetail {
+  number: string;
+  placedAt: string;
+  status: OrderStatus;
+  email: string;
+  shippingMethod: 'standard' | 'express';
+  payment: { method: 'card' | 'invoice'; brand: string | null; last4: string | null };
+  subtotal: number;
+  shipping: number;
+  total: number;
+  shippingAddress: { name: string; line1: string; line2?: string; postalCode: string; city: string; country: string };
+  items: OrderItem[];
+  /** When each status was reached, for the tracking thread. */
+  history: Array<{ status: OrderStatus; at: string }>;
+  shipment: {
+    carrier: string;
+    trackingNumber: string;
+    status: string;
+    shippedAt: string;
+    expectedAt: string;
+    deliveredAt: string | null;
+    events: TrackingEvent[];
+  } | null;
+  /** Last day a return can be started, once delivered. */
+  returnDeadline: string | null;
+}
+
+export interface PlaceOrderResponse {
+  number: string;
+  /** Lets a guest open their confirmation and tracking page. */
+  accessToken: string;
+  total: number;
 }
 
 export interface HealthResponse {

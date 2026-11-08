@@ -40,12 +40,20 @@ export function CartPage() {
           <aside className={styles.summary} aria-labelledby="summary-title">
             <h2 id="summary-title">Order summary</h2>
             <CartSummary />
-            <Button full disabled aria-describedby="checkout-note">
-              Go to checkout
-            </Button>
-            <p id="checkout-note" className={styles.note}>
-              {blocked ? 'Please fix the items marked above first.' : 'Checkout opens with the next release (accounts and payment are being built).'}
-            </p>
+            {blocked ? (
+              <>
+                <Button full disabled aria-describedby="checkout-note">
+                  Go to checkout
+                </Button>
+                <p id="checkout-note" className={styles.note}>
+                  Please fix the items marked above first.
+                </p>
+              </>
+            ) : (
+              <ButtonLink href="/checkout" full>
+                Go to checkout
+              </ButtonLink>
+            )}
             <ul className={styles.perks}>
               <li>
                 <TruckIcon size={18} /> Delivery in 2–4 working days

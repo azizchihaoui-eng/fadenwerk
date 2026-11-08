@@ -19,6 +19,11 @@ export interface CartRepository {
   addItem(cartId: string | undefined, sku: string, quantity: number): Promise<{ cartId: string; cart: Cart }>;
   /** Sets the quantity of a line; 0 removes it. */
   setQuantity(cartId: string | undefined, sku: string, quantity: number): Promise<Cart>;
+  /**
+   * On login: the guest bag becomes the customer's bag, and a bag they left on another
+   * device is merged into it. Returns the bag id to keep in the cookie.
+   */
+  claimForUser(cartId: string | undefined, userId: number): Promise<string | undefined>;
 }
 
 export const EMPTY_CART: Cart = {
@@ -165,6 +170,36 @@ export function createCartRepository(db: Queryable): CartRepository {
       }
       await db.query('update carts set updated_at = now() where id = $1', [cartId]);
       return load(cartId);
+    },
+
+    async claimForUser(cartId, userId) {
+      const current = cartId && UUID.test(cartId) ? cartId : null;
+      const { rows } = await db.query<{ id: string }>(
+        `select id from carts where user_id = $1 and ($2::uuid is null or id <> $2::uuid)
+         order by updated_at desc limit 1`,
+        [userId, current],
+      );
+      const previous = rows[0]?.id;
+      if (current) {
+        // Never take over a bag that belongs to someone else
+        const claimed = await db.query(
+          `update carts set user_id = $2, updated_at = now() where id = $1 and (user_id is null or user_id = $2) returning id`,
+          [current, userId],
+        );
+        if (claimed.rowCount) {
+          if (previous) {
+            await db.query(
+              `insert into cart_items (cart_id, variant_id, quantity, added_at)
+               select $1, variant_id, quantity, added_at from cart_items where cart_id = $2
+               on conflict (cart_id, variant_id) do update set quantity = least(10, cart_items.quantity + excluded.quantity)`,
+              [current, previous],
+            );
+            await db.query('delete from carts where id = $1', [previous]);
+          }
+          return current;
+        }
+      }
+      return previous;
     },
   };
 }

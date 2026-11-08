@@ -103,6 +103,45 @@ describe('demo orders', () => {
   });
 });
 
+describe('stock reservations', () => {
+  it('reserves exactly the units of paid and packed orders, never more than on hand', () => {
+    const open = new Set(data.orders.filter((o) => o.status === 'paid' || o.status === 'packed').map((o) => o.id));
+    const expected = new Map<number, number>();
+    for (const i of data.order_items) if (open.has(i.order_id)) expected.set(i.variant_id, (expected.get(i.variant_id) ?? 0) + i.quantity);
+    for (const v of data.variants) {
+      expect(v.stock_reserved).toBe(expected.get(v.id) ?? 0);
+      expect(v.stock_reserved).toBeLessThanOrEqual(v.stock_on_hand);
+    }
+    expect([...expected.values()].reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  });
+});
+
+describe('payments and delivery options', () => {
+  it('has one payment per order for the full amount, refunded when the order was', () => {
+    const byOrder = new Map(data.payments.map((p) => [p.order_id, p]));
+    for (const o of data.orders) {
+      const p = byOrder.get(o.id)!;
+      expect(p.amount_cents).toBe(o.total_cents);
+      expect(p.status).toBe(o.status === 'refunded' ? 'refunded' : 'captured');
+      if (p.method === 'card') expect(p.card_last4).toMatch(/^\d{4}$/);
+    }
+  });
+
+  it('charges express at €9.95 and standard by the free-delivery rule', () => {
+    for (const o of data.orders.slice(0, 2000)) {
+      if (o.shipping_method === 'express') expect(o.shipping_cents).toBe(995);
+      else expect(o.shipping_cents).toBe(o.subtotal_cents >= 6000 ? 0 : 495);
+    }
+    expect(data.orders.some((o) => o.shipping_method === 'express')).toBe(true);
+  });
+
+  it('includes the demo customer with a real order history', () => {
+    const demo = data.users.find((u) => u.email === 'demo@fadenwerk.example')!;
+    expect(demo).toBeDefined();
+    expect(data.orders.filter((o) => o.user_id === demo.id).length).toBeGreaterThan(5);
+  });
+});
+
 describe('demo returns', () => {
   it('starts every return within 30 days of delivery', () => {
     const shipmentByOrder = new Map(data.shipments.map((s) => [s.order_id, s]));

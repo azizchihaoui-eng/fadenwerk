@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CategoryNode, ShopDepartment } from '@fadenwerk/shared';
+import { useAccount } from '@/components/account/AccountProvider';
 import { useCart } from '@/components/cart/CartProvider';
 import { useWishlist } from '@/components/wishlist/WishlistProvider';
 import { cx, iconButtonClass } from '@/components/ui/Button';
@@ -62,6 +63,7 @@ export function Header({ categories, initialDepartment }: { categories: Category
   const compact = useCompactOnScroll(menu !== null);
   const { cart, open: openCart } = useCart();
   const wishlist = useWishlist();
+  const { user } = useAccount();
 
   // Follow the department in the URL, and remember it for the home page
   useEffect(() => {
@@ -160,9 +162,9 @@ export function Header({ categories, initialDepartment }: { categories: Category
           <SearchBox department={department} className={styles.search} />
 
           <nav className={styles.actions} aria-label="Your account">
-            <Link href="/account" className={cx(styles.action, styles.accountAction)}>
+            <Link href="/account" className={cx(styles.action, styles.accountAction)} aria-label={user ? `Your account, ${user.name}` : 'Sign in'}>
               <UserIcon size={22} />
-              <span>Sign in</span>
+              <span aria-hidden="true">{user ? user.name.split(' ')[0] : 'Sign in'}</span>
             </Link>
             <Link href="/wishlist" className={styles.action} aria-label={`Wishlist, ${wishlist.items.length} items`}>
               <HeartIcon size={22} />

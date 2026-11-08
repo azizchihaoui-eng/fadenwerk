@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Cart } from '@fadenwerk/shared';
 import { FREE_SHIPPING_THRESHOLD_CENTS } from '@fadenwerk/shared';
+import { useAccount } from '@/components/account/AccountProvider';
 import { useAnnounce } from '@/components/ui/Announcer';
 import { apiFetch } from '@/lib/client-api';
 
@@ -18,6 +19,8 @@ interface CartContextValue {
   close(): void;
   add(sku: string, quantity: number, label: string): Promise<Outcome>;
   setQuantity(sku: string, quantity: number): Promise<Outcome>;
+  /** Re-read the bag from the server (after checkout). */
+  reload(): Promise<void>;
   remove(sku: string, label: string): Promise<Outcome>;
 }
 
@@ -30,6 +33,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<string | null>(null);
   const [isOpen, setOpen] = useState(false);
   const announce = useAnnounce();
+  // Reload after signing in or out: the bag may have been merged with the account's
+  const { version } = useAccount();
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +46,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [version]);
 
   const run = useCallback(async (sku: string, request: () => ReturnType<typeof apiFetch<Cart>>): Promise<Outcome> => {
     setPending(sku);
@@ -67,6 +72,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
           setOpen(true);
         }
         return outcome;
+      },
+      reload: async () => {
+        const result = await apiFetch<Cart>('/cart');
+        if (result.ok) setCart(result.data);
       },
       setQuantity: (sku, quantity) =>
         run(sku, () => apiFetch<Cart>(`/cart/items/${sku}`, { method: 'PATCH', body: JSON.stringify({ quantity }) })),

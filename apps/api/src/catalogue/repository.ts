@@ -23,6 +23,8 @@ export interface CatalogueRepository {
   getProduct(slug: string): Promise<ProductDetail | null>;
   getCategories(department?: ShopDepartment): Promise<CategoryNode[]>;
   suggest(query: SuggestQuery): Promise<SuggestResponse>;
+  /** Product cards for the given slugs, in the same order (unknown or unpublished slugs are skipped). */
+  getCards(slugs: string[]): Promise<ProductCard[]>;
 }
 
 /** Search terms offered before the shopper has typed much. */
@@ -157,6 +159,20 @@ export function createCatalogueRepository(db: Queryable): CatalogueRepository {
   }
 
   return {
+    async getCards(slugs) {
+      if (slugs.length === 0) return [];
+      const { rows } = await db.query<CardRow>(
+        `${SALES_CTE}
+         select ${CARD_COLUMNS}
+         ${PRODUCT_FROM}
+         left join sales s on s.product_id = p.id
+         where p.published and p.slug = any($1::text[])
+         order by array_position($1::text[], p.slug)`,
+        [slugs],
+      );
+      return rows.map(toCard);
+    },
+
     async listProducts(query) {
       const where = buildProductFilter(query);
       const n = where.params.length;

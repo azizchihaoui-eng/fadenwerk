@@ -1,13 +1,20 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ProductCard as Card } from '@fadenwerk/shared';
+import { AccountProvider } from '@/components/account/AccountProvider';
 import { ProductCard } from '@/components/product/ProductCard';
 import { AnnouncerProvider } from '@/components/ui/Announcer';
 import { Price } from '@/components/ui/Price';
 import { Stars } from '@/components/ui/Stars';
 import { WishlistProvider } from '@/components/wishlist/WishlistProvider';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const product: Card = {
   id: 1,
@@ -31,7 +38,9 @@ const product: Card = {
 const wrap = (ui: ReactNode) =>
   render(
     <AnnouncerProvider>
-      <WishlistProvider>{ui}</WishlistProvider>
+      <AccountProvider initialUser={null}>
+        <WishlistProvider>{ui}</WishlistProvider>
+      </AccountProvider>
     </AnnouncerProvider>,
   );
 

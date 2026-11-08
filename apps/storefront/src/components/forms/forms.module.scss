@@ -1,0 +1,256 @@
+@use 'fw' as fw;
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.row {
+  display: grid;
+  gap: 20px;
+
+  @include fw.up(md) {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start; // a long error in a neighbouring field must not stretch this one
+  min-width: 0;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--c-ink-muted);
+}
+
+.hint {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--c-ink-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-field);
+  border-radius: 10px;
+  background: var(--c-paper);
+  font-size: 16px; // no zoom on iOS
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+
+  @include fw.hover {
+    border-color: var(--c-ink);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--c-ink);
+    box-shadow:
+      0 0 0 2px var(--c-paper),
+      0 0 0 4px var(--c-waid);
+  }
+
+  &::placeholder {
+    color: var(--c-ink-muted);
+  }
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.withTrailing {
+  padding-right: 72px;
+}
+
+.trailing {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  translate: 0 -50%;
+
+  button {
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+textarea.input {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.select {
+  appearance: none;
+  padding-right: 40px;
+  background: var(--c-paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2313141a' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 16px center;
+}
+
+.invalid .input {
+  border-color: var(--c-danger);
+  border-width: 2px;
+}
+
+.error {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-danger);
+
+  span {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--c-danger);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    translate: 0 2px;
+  }
+}
+
+.counter {
+  justify-self: end;
+  font-size: 12px;
+  color: var(--c-ink-muted);
+}
+
+.checkbox {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 15px;
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--c-waid);
+    flex: none;
+  }
+
+  label {
+    display: grid;
+    gap: 2px;
+    cursor: pointer;
+  }
+}
+
+.summary {
+  padding: 16px 20px;
+  border: 2px solid var(--c-danger);
+  border-radius: var(--radius-tile);
+  background: #fdf3f2;
+
+  &:focus-visible {
+    outline: 2px solid var(--c-waid);
+    outline-offset: 3px;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  a {
+    color: var(--c-danger);
+    font-weight: 500;
+  }
+}
+
+.newsletter {
+  gap: 14px;
+}
+
+.inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+
+  // Line the button up with the input (below the label), even when an error appears under the input
+  > button {
+    height: 48px;
+    margin-top: 27px;
+  }
+}
+
+.prefs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--c-waid);
+  }
+}
+
+.success {
+  display: grid;
+  gap: 8px;
+  padding: 16px 20px;
+  border-left: 2px solid var(--c-success);
+  border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+  background: #eff7f2;
+
+  strong {
+    color: var(--c-success);
+  }
+}

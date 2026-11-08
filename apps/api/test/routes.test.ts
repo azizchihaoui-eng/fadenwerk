@@ -17,6 +17,7 @@ const catalogue = {
   getProduct: vi.fn<CatalogueRepository['getProduct']>(async () => null),
   getCategories: vi.fn<CatalogueRepository['getCategories']>(async () => []),
   suggest: vi.fn<CatalogueRepository['suggest']>(async () => ({ products: [], categories: [], terms: [] })),
+  getCards: vi.fn<CatalogueRepository['getCards']>(async () => []),
 };
 const health = vi.fn(async () => ({ status: 'ok' as const, database: 'ok' as const, demoData: true, time: 'now' }));
 

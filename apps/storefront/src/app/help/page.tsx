@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { formatPrice, FREE_SHIPPING_THRESHOLD_CENTS, RETURN_WINDOW_DAYS, STANDARD_SHIPPING_CENTS } from '@fadenwerk/shared';
 import { cx } from '@/components/ui/Button';
+import { ContactForm } from '@/components/forms/ContactForm';
 import { LINES } from '@/lib/site';
 import styles from '@/components/content/content.module.scss';
 
@@ -73,7 +74,7 @@ export default function HelpPage() {
             <li>Pack the items unworn, with labels, and drop the parcel off with the free label.</li>
             <li>We check the return within 3 working days and refund the original payment method.</li>
           </ol>
-          <p className={styles.notice}>Online returns arrive together with accounts in the next release of this demo shop.</p>
+          <p className={styles.notice}>Online returns open in the next release of this demo shop.</p>
         </section>
 
         <section id="sizes" aria-labelledby="sizes-title">
@@ -98,10 +99,10 @@ export default function HelpPage() {
 
         <section id="contact" aria-labelledby="contact-title">
           <h2 id="contact-title">Contact</h2>
-          <p>Our support team answers Monday to Saturday, 8:00–20:00.</p>
+          <p>Our support team answers Monday to Saturday, 8:00–20:00, usually within one working day. Include your order number if your question is about an order.</p>
+          <ContactForm />
           <p className={styles.notice}>
-            The live chat and the contact form are part of the next releases of this demo. Fadenwerk is a portfolio project, so
-            messages are not answered by a real team.
+            Fadenwerk is a portfolio project: messages are stored, but not answered by a real team. The live chat arrives in a later release.
           </p>
         </section>
       </div>

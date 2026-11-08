@@ -2,13 +2,15 @@ import type { Metadata, Viewport } from 'next';
 import { Archivo, IBM_Plex_Mono, Instrument_Sans } from 'next/font/google';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { AccountProvider } from '@/components/account/AccountProvider';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { CartProvider } from '@/components/cart/CartProvider';
+import { Chrome } from '@/components/layout/Chrome';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { AnnouncerProvider } from '@/components/ui/Announcer';
 import { WishlistProvider } from '@/components/wishlist/WishlistProvider';
-import { getCategories } from '@/lib/api';
+import { getCategories, getSessionUser } from '@/lib/api';
 import { DEPARTMENT_COOKIE, isDepartment, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.scss';
 
@@ -35,7 +37,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [women, men, cookieStore] = await Promise.all([getCategories('women'), getCategories('men'), cookies()]);
+  const [women, men, cookieStore, user] = await Promise.all([getCategories('women'), getCategories('men'), cookies(), getSessionUser()]);
   const saved = cookieStore.get(DEPARTMENT_COOKIE)?.value;
 
   return (
@@ -45,16 +47,19 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <AnnouncerProvider>
-          <WishlistProvider>
-            <CartProvider>
-              <Header categories={{ women, men }} initialDepartment={isDepartment(saved) ? saved : 'women'} />
-              <main id="main" tabIndex={-1}>
-                {children}
-              </main>
-              <Footer />
-              <CartDrawer />
-            </CartProvider>
-          </WishlistProvider>
+          <AccountProvider initialUser={user}>
+            <WishlistProvider>
+              <CartProvider>
+                <Chrome
+                  header={<Header categories={{ women, men }} initialDepartment={isDepartment(saved) ? saved : 'women'} />}
+                  footer={<Footer />}
+                >
+                  {children}
+                </Chrome>
+                <CartDrawer />
+              </CartProvider>
+            </WishlistProvider>
+          </AccountProvider>
         </AnnouncerProvider>
       </body>
     </html>

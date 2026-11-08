@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@fadenwerk/shared": "*",
+    "@node-rs/argon2": "^2.2.2",
     "pg": "^8.23.1"
   },
   "devDependencies": {

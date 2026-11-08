@@ -49,6 +49,7 @@ describe('cart routes', () => {
     getCart: vi.fn<CartRepository['getCart']>(async () => EMPTY_CART),
     addItem: vi.fn<CartRepository['addItem']>(async () => ({ cartId: '6f1c1f0e-3b1a-4a4e-9a51-2d7c1e9b0a11', cart: EMPTY_CART })),
     setQuantity: vi.fn<CartRepository['setQuantity']>(async () => EMPTY_CART),
+    claimForUser: vi.fn<CartRepository['claimForUser']>(async () => undefined),
   };
   let app: Awaited<ReturnType<typeof buildApp>>;
 

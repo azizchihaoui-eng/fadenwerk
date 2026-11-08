@@ -8,6 +8,7 @@ import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, HeartIcon, HelpIcon, Truc
 import { ProductVisual } from '@/components/product/ProductVisual';
 import { listingPath } from '@/lib/listing';
 import { DEPARTMENTS } from '@/lib/site';
+import { useAccount } from '@/components/account/AccountProvider';
 import styles from './header.module.scss';
 
 interface MobileMenuProps {
@@ -22,6 +23,7 @@ interface MobileMenuProps {
 export function MobileMenu({ open, onClose, department, onDepartmentChange, tree }: MobileMenuProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [level, setLevel] = useState<string | null>(null);
+  const { user } = useAccount();
   const group = tree.find((g) => g.slug === level);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ export function MobileMenu({ open, onClose, department, onDepartmentChange, tree
 
         <div className={styles.drawerFoot}>
           <Link href="/account">
-            <UserIcon /> Sign in or create account
+            <UserIcon /> {user ? `Your account (${user.name.split(' ')[0]})` : 'Sign in or create account'}
           </Link>
           <Link href="/wishlist">
             <HeartIcon /> Wishlist

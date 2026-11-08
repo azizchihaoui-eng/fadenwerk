@@ -6,8 +6,11 @@ and audited with [ShopCheck](../shopcheck).
 > **Demo shop.** Fadenwerk is a fictional brand. All products, customers, orders and chats are generated
 > demo data. No real payments, carriers or people.
 
-**Status:** milestone 2 of 6 done (storefront: home, categories with filters, product page, search, bag, wishlist).
-Next: checkout, accounts and forms. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
+**Status:** milestone 3 of 6 done (storefront, checkout, accounts, order tracking, forms).
+Next: the back office (admin login with roles, overview, orders, inventory).
+
+**Try it:** sign in as the demo customer `demo@fadenwerk.example` / `fadenwerk-demo` (invented order history), or check out as a
+guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
 
 ## Stack
 
@@ -80,7 +83,13 @@ npm run dev:storefront      # http://localhost:3000
   Product JSON-LD with offer, rating and return policy.
 - **Bag:** drawer and page, quantities checked against stock, free-delivery progress. The bag lives server-side
   behind an httpOnly cookie. Browser calls go through Next on the same origin, so there's no CORS.
-- **Wishlist:** works logged out (local storage on the device).
+- **Wishlist:** works logged out (local storage on the device) and merges into the account on login.
+- **Checkout:** address → delivery (standard / express) → payment (mock provider: card or invoice) → confirmation, on one page with the
+  thread as stepper. Saved addresses for signed-in customers, formatted card fields, inline validation with an error summary,
+  idempotent "Pay" (a double click never creates two orders).
+- **Accounts:** sign up / sign in (argon2id, httpOnly session cookie, rate-limited), order history, order tracking with carrier events,
+  address book. Guests get a private order link.
+- **Forms:** contact (with order number for order questions) and newsletter, validated in the browser and on the server with the same schema.
 - **Images:** generated garment illustrations in each product's colour, in the 3:4 frame photos will use later.
 - Accessible by construction: native `<dialog>` for drawers and sheets, visible focus, live-region announcements,
   44px targets, `prefers-reduced-motion`. Checked at 375/768/1024/1440 with no horizontal scroll.
@@ -98,6 +107,11 @@ npm run dev:storefront      # http://localhost:3000
 | `POST /api/v1/cart/items` | Add `{ sku, quantity }`. Creates the bag and sets the cookie. `409` if not enough stock |
 | `PATCH /api/v1/cart/items/:sku` | Set `{ quantity }` (0 removes) |
 | `DELETE /api/v1/cart/items/:sku` | Remove a line |
+| `POST /api/v1/auth/register` · `login` · `logout`, `GET /api/v1/auth/me` | Accounts. Session in an httpOnly `fw_session` cookie; the guest bag is merged on login |
+| `POST /api/v1/checkout/orders` | Place an order from the bag: locks stock, charges the mock provider, reserves stock, empties the bag. `402` declined, `409` stock changed |
+| `GET /api/v1/orders/:number` | Order detail for its owner, or for a guest with `?token=` |
+| `GET /api/v1/account/orders` · `addresses` · `wishlist` | Account data (signed in) |
+| `POST /api/v1/forms/contact` · `newsletter` | Forms (rate-limited) |
 
 Invalid input gets a `400` with field-level messages. The same Zod schemas validate the storefront's URL state.
 
@@ -107,6 +121,10 @@ Invalid input gets a `400` with field-level messages. The same Zod schemas valid
 - **Returns:** only for delivered items, within 30 days of delivery. RMA flow: requested → received → inspected → refunded | rejected.
 - **Stock:** available = on hand − reserved. "n left" is shown at 3 or fewer. The database refuses negative stock and reservations above stock on hand.
 - **Bag:** never more than is in stock, and at most 10 per line. Lines show a warning if stock drops after adding.
+- **Checkout:** stock is reserved when the order is placed (inside one transaction with row locks), released on cancel. A declined
+  payment changes nothing. The server recomputes every price and total.
+- **Security:** argon2id passwords, session tokens stored only as SHA-256 hashes, no account claiming without verification,
+  same message for unknown e-mail and wrong password, cross-origin writes refused, only brand and last 4 digits of a card are kept.
 - **Delivery:** free from €60, otherwise €4.95.
 - **Revenue:** cancelled and refunded orders don't count.
 

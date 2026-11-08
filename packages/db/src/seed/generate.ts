@@ -1,7 +1,7 @@
 import {
   formatPrice,
   isWithinReturnWindow,
-  shippingCostCents,
+  shippingCost,
   type OrderStatus,
   type ReturnReason,
   type ReturnStatus,
@@ -79,6 +79,7 @@ export type OrderRow = {
   status: OrderStatus;
   subtotal_cents: number;
   shipping_cents: number;
+  shipping_method: 'standard' | 'express';
   total_cents: number;
   currency: 'EUR';
   shipping_address: { name: string; line1: string; postalCode: string; city: string; country: 'DE' };
@@ -124,6 +125,22 @@ export type ReturnItemRow = {
   comment: string | null;
 };
 
+export type PaymentRow = {
+  id: number;
+  order_id: number;
+  provider: 'mock';
+  method: 'card' | 'invoice';
+  status: 'captured' | 'refunded';
+  amount_cents: number;
+  card_brand: string | null;
+  card_last4: string | null;
+  reference: string;
+  created_at: Date;
+};
+
+/** Seeded customer you can log in as (password set by the seed CLI, see README). */
+export const DEMO_CUSTOMER = { email: 'demo@fadenwerk.example', first: 'Mira', name: 'Mira Hoffmann' } as const;
+
 export interface DemoData {
   meta: Array<{ key: string; value: unknown }>;
   lines: Array<{ id: number; slug: string; name: string; description: string }>;
@@ -154,6 +171,7 @@ export interface DemoData {
     created_at: Date;
     last_message_at: Date;
   }>;
+  payments: PaymentRow[];
   chat_messages: Array<{ id: number; conversation_id: number; sender: 'customer' | 'staff'; staff_id: number | null; body: string; created_at: Date; read_at: Date | null }>;
 }
 
@@ -175,6 +193,7 @@ export const TABLE_ORDER = [
   'order_status_history',
   'shipments',
   'shipment_events',
+  'payments',
   'returns',
   'return_items',
   'chat_conversations',
@@ -245,6 +264,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
     returns: [],
     return_items: [],
     chat_conversations: [],
+    payments: [],
     chat_messages: [],
   };
 
@@ -445,14 +465,15 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
   const customers: Customer[] = [];
   const usedEmails = new Set<string>();
   for (let i = 0; i < customerCount; i++) {
-    const first = rng.pick(FIRST_NAMES);
+    const demo = i === 0;
+    const first: string = demo ? DEMO_CUSTOMER.first : rng.pick(FIRST_NAMES);
     const last = rng.pick(LAST_NAMES);
-    const name = `${first} ${last}`;
-    let email = `${slugify(first)}.${slugify(last)}@example.com`;
+    const name = demo ? DEMO_CUSTOMER.name : `${first} ${last}`;
+    let email: string = demo ? DEMO_CUSTOMER.email : `${slugify(first)}.${slugify(last)}@example.com`;
     for (let n = 2; usedEmails.has(email); n++) email = `${slugify(first)}.${slugify(last)}${n}@example.com`;
     usedEmails.add(email);
     const id = out.users.length + 1;
-    const createdMs = nowMs - rng.float(1, 540) * DAY;
+    const createdMs = demo ? nowMs - 500 * DAY : nowMs - rng.float(1, 540) * DAY;
     const address = makeAddress(name);
     out.users.push({ id, email, name, password_hash: null, role: 'customer', created_at: at(createdMs) });
     out.addresses.push({
@@ -510,7 +531,8 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
       const guestLast = rng.pick(LAST_NAMES);
       const address = customer ? customer.address : makeAddress(`${guestFirst} ${guestLast}`);
       const subtotal = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
-      const shipping = shippingCostCents(subtotal);
+      const shippingMethod = rng.chance(0.12) ? 'express' : 'standard';
+      const shipping = shippingCost(shippingMethod, subtotal);
 
       const order: OrderRow = {
         id: orderId,
@@ -521,6 +543,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
         status: 'paid',
         subtotal_cents: subtotal,
         shipping_cents: shipping,
+        shipping_method: shippingMethod,
         total_cents: subtotal + shipping,
         currency: 'EUR',
         shipping_address: address,
@@ -543,6 +566,19 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
         return item;
       });
       history(orderId, null, 'paid', placedMs, null);
+      const byCard = rng.chance(0.82);
+      out.payments.push({
+        id: out.payments.length + 1,
+        order_id: orderId,
+        provider: 'mock',
+        method: byCard ? 'card' : 'invoice',
+        status: 'captured',
+        amount_cents: order.total_cents,
+        card_brand: byCard ? rng.weighted([['visa', 60], ['mastercard', 35], ['amex', 5]] as const) : null,
+        card_last4: byCard ? String(rng.int(0, 9999)).padStart(4, '0') : null,
+        reference: `mock_${orderId.toString(36)}${rng.int(100000, 999999)}`,
+        created_at: at(placedMs),
+      });
 
       // Cancelled before packing
       if (rng.chance(0.03)) {
@@ -651,7 +687,23 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
       order.status = 'refunded';
       order.updated_at = at(resolvedMs);
       history(order.id, 'delivered', 'refunded', resolvedMs, rng.pick(supportIds));
+      const payment = out.payments.find((p) => p.order_id === order.id);
+      if (payment) payment.status = 'refunded';
     }
+  }
+
+  // ---------- Stock reservations ----------
+  // Paid and packed orders haven't left the warehouse: their units are reserved (DESIGN: reserved at
+  // checkout, consumed on shipping, released on cancel). Make sure enough is on hand to cover them.
+  const openOrders = new Set(out.orders.filter((o) => o.status === 'paid' || o.status === 'packed').map((o) => o.id));
+  const reservedByVariant = new Map<number, number>();
+  for (const item of out.order_items) {
+    if (openOrders.has(item.order_id)) reservedByVariant.set(item.variant_id, (reservedByVariant.get(item.variant_id) ?? 0) + item.quantity);
+  }
+  for (const v of out.variants) {
+    const reserved = reservedByVariant.get(v.id) ?? 0;
+    v.stock_reserved = reserved;
+    if (v.stock_on_hand < reserved) v.stock_on_hand = reserved;
   }
 
   // ---------- Live chat ----------

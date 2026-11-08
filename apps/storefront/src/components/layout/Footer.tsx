@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { NewsletterForm } from '@/components/forms/NewsletterForm';
 import { ChatIcon, ReturnIcon, TruckIcon } from '@/components/ui/icons';
 import styles from './footer.module.scss';
 
@@ -72,6 +73,7 @@ export function Footer() {
         <div className={styles.brand}>
           <p className={styles.wordmark}>Fadenwerk</p>
           <p className={styles.tagline}>Made like a workshop, shown like a lookbook.</p>
+          <NewsletterForm />
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title} className={styles.column}>
