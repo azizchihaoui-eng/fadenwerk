@@ -27,7 +27,9 @@ export default async function ImageCreditsPage() {
       <h1 className={styles.title}>Image credits</h1>
       <p>
         Product photos are free stock photos from <a href="https://unsplash.com/?utm_source=fadenwerk&utm_medium=referral">Unsplash</a>, used
-        under the <a href="https://unsplash.com/license">Unsplash License</a> (free to use, including commercially). Thank you to the
+        under the <a href="https://unsplash.com/license">Unsplash License</a>, and from <a href="https://pixabay.com/">Pixabay</a>, under
+        the <a href="https://pixabay.com/service/license-summary/">Pixabay Content License</a> (both free to use, including commercially;
+        Pixabay photos are stored by the shop, as Pixabay asks). Thank you to the
         photographers. Products without a photo are shown as illustrations drawn for Fadenwerk.
       </p>
       {credits.length > 0 ? (

@@ -26,6 +26,8 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 
 COPY --from=build --chown=node:node /app/apps/storefront/.next/standalone ./
 COPY --from=build --chown=node:node /app/apps/storefront/.next/static ./apps/storefront/.next/static
+# Static files (downloaded product photos); standalone output leaves public/ out
+COPY --from=build --chown=node:node /app/apps/storefront/public ./apps/storefront/public
 
 USER node
 EXPOSE 3000

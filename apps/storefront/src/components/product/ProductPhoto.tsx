@@ -39,9 +39,19 @@ export function ProductPhoto({ image, sizes, alt = '', eager = false, zoom = fal
   );
 }
 
-/** "Photo: Name on Unsplash", the attribution format the Unsplash guidelines ask for. */
+/** "Photo: Name on Unsplash" (the format Unsplash asks for), or "on Pixabay" for Pixabay photos. */
 export function PhotoCredit({ image, className }: { image: ProductImage; className?: string }) {
   if (!image.credit) return null;
+  if (image.credit.page.includes('pixabay.com')) {
+    return (
+      <p className={cx(styles.credit, className)}>
+        Photo: <a href={image.credit.url} rel="noopener" target="_blank">{image.credit.name}</a> on{' '}
+        <a href={image.credit.page} rel="noopener" target="_blank">
+          Pixabay
+        </a>
+      </p>
+    );
+  }
   return (
     <p className={cx(styles.credit, className)}>
       Photo: <a href={image.credit.url} rel="noopener" target="_blank">{image.credit.name}</a> on{' '}

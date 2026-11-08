@@ -26,3 +26,11 @@ describe('photoUrl', () => {
     expect(set).toContain(' 1280w');
   });
 });
+
+describe('downloaded photos (Pixabay)', () => {
+  it('picks the stored 480 or 960 file for the requested width', () => {
+    expect(photoUrl('/photos/pixabay-123.webp', 320)).toBe('/photos/pixabay-123-480.webp');
+    expect(photoUrl('/photos/pixabay-123.webp', 640)).toBe('/photos/pixabay-123-960.webp');
+    expect(photoSrcSet('/photos/pixabay-123.webp')).toBe('/photos/pixabay-123-480.webp 480w, /photos/pixabay-123-960.webp 960w');
+  });
+});

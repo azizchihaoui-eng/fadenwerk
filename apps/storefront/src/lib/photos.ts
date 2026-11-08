@@ -7,6 +7,9 @@ export const PHOTO_WIDTHS = [240, 320, 480, 640, 960, 1280] as const;
  * to 3:4, so differently shaped photos all sit in the same frame as the illustrations.
  */
 export function photoUrl(url: string, width: number): string {
+  // Downloaded photos (Pixabay doesn't allow hotlinking) are stored in two sizes: name-480.webp and name-960.webp
+  const local = /^(\/photos\/.+)\.webp$/.exec(url);
+  if (local) return `${local[1]}-${width <= 480 ? 480 : 960}.webp`;
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -25,5 +28,6 @@ export function photoUrl(url: string, width: number): string {
 }
 
 export function photoSrcSet(url: string): string {
+  if (url.startsWith('/photos/')) return [480, 960].map((w) => `${photoUrl(url, w)} ${w}w`).join(', ');
   return PHOTO_WIDTHS.map((w) => `${photoUrl(url, w)} ${w}w`).join(', ');
 }

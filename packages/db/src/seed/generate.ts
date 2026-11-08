@@ -34,7 +34,7 @@ import PHOTOS from './product-photos.json' with { type: 'json' };
 /** Chosen product photos (see scripts/unsplash.mjs): template name → one entry per colour shown. */
 export interface PhotoSet {
   colour: string;
-  photos: Array<{ id: string; image: string; alt: string; photographer: string; photographerUrl: string; page: string }>;
+  photos: Array<{ id: string; image: string; alt: string; photographer: string; photographerUrl: string; page: string; source?: 'unsplash' | 'pixabay' }>;
 }
 const PRODUCT_PHOTOS = PHOTOS as Record<string, PhotoSet[]>;
 
@@ -416,7 +416,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
             // The manifest's alt texts are written for the shop (product, colour, what's shown); fall back to the name
             alt: photo.alt || `${template.name} in ${colour.name.toLowerCase()}`,
             position: photoPosition,
-            license: 'Unsplash License',
+            license: photo.source === 'pixabay' ? 'Pixabay Content License' : 'Unsplash License',
             source: photo.page,
             credit_name: photo.photographer,
             credit_url: photo.photographerUrl,

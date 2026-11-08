@@ -108,9 +108,15 @@ describe('product photos', () => {
     const colours = new Set(data.product_colours.map((pc) => `${pc.product_id}:${pc.colour_id}`));
     for (const img of data.product_images) {
       expect(colours.has(`${img.product_id}:${img.colour_id}`)).toBe(true);
-      expect(img.license).toBe('Unsplash License');
       expect(img.credit_name.length).toBeGreaterThan(0);
-      expect(img.source).toMatch(/^https:\/\/unsplash\.com\//);
+      // The licence matches where the photo comes from; Pixabay photos are stored locally (no hotlinking)
+      if (img.source.startsWith('https://pixabay.com/')) {
+        expect(img.license).toBe('Pixabay Content License');
+        expect(img.url).toMatch(/^\/photos\/pixabay-\d+\.webp$/);
+      } else {
+        expect(img.source).toMatch(/^https:\/\/unsplash\.com\//);
+        expect(img.license).toBe('Unsplash License');
+      }
     }
   });
 });

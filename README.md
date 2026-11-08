@@ -50,7 +50,7 @@ docker compose up -d --build   # db (5433), api (4000), storefront (3000), admin
 npm install && npm run db:seed # once: generate the demo data
 ```
 
-Open http://localhost:3000 (shop) and http://localhost:5173 (back office).
+Open http://localhost:3000 (shop) and http://localhost:5173 (back office). If another dev server already uses port 5173 on your machine, open http://127.0.0.1:5173 instead (or set `ADMIN_PORT`), and run E2E tests with `E2E_OFFICE_URL=http://127.0.0.1:5173`.
 
 ### Local development
 
@@ -77,6 +77,8 @@ npm run dev:admin           # http://localhost:5173
 | `npm run build:storefront` | Production build of the shop |
 | `npm run check:styles` | Compiles the design tokens |
 | `npm run db:reset` | Drops everything and re-runs migrations (local databases only) |
+
+`node scripts/pixabay.mjs search` / `fetch <ids>` adds Pixabay photos (needs `PIXABAY_API_KEY` in `.env`; search results are cached 24 h as Pixabay asks).
 
 `node scripts/record-demo.mjs && python scripts/frames-to-gif.py` re-records `docs/demo.gif` from the running stack (Pillow, no ffmpeg).
 
@@ -109,7 +111,8 @@ npm run dev:admin           # http://localhost:5173
   Messages arrive live over a WebSocket with typing and "seen" indicators, an unread badge, reconnects with backoff,
   and falls back to polling. Writing always goes through plain REST calls.
 - **Forms:** contact (with order number for order questions) and newsletter, validated in the browser and on the server with the same schema.
-- **Images:** 29 licensed Unsplash photos for 24 styles (shoes, jeans, shirts, tees, knitwear, coat, trousers, bags, hats, scarves, gloves),
+- **Images:** 32 licensed stock photos for 26 styles: 29 from Unsplash (hotlinked, as Unsplash asks) and 3 from Pixabay (belts,
+  ballet flat; downloaded to `public/photos/` as 480/960 px WebP, since Pixabay doesn't allow hotlinking). Shoes, jeans, shirts, tees, knitwear, coat, trousers, bags, hats, scarves, gloves,
   hand-picked at full size with no visible third-party brands, hotlinked, photographer credited on the product and on
   `/legal/image-credits`. A photographed product is sold in exactly the colours its photos show. Every other product gets a
   generated illustration in its colour, in the same 3:4 frame.

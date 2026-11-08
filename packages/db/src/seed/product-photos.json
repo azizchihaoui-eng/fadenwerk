@@ -423,5 +423,51 @@
         }
       ]
     }
+  ],
+  "Leather belt": [
+    {
+      "colour": "cognac",
+      "photos": [
+        {
+          "id": "pixabay-952836",
+          "image": "/photos/pixabay-952836.webp",
+          "alt": "Leather belt in cognac with contrast stitching and a brushed steel buckle, rolled up",
+          "photographer": "insidehenderson",
+          "photographerUrl": "https://pixabay.com/users/insidehenderson-1191904/",
+          "page": "https://pixabay.com/photos/menswear-man-male-clothing-fashion-952836/",
+          "source": "pixabay"
+        }
+      ]
+    },
+    {
+      "colour": "black",
+      "photos": [
+        {
+          "id": "pixabay-210449",
+          "image": "/photos/pixabay-210449.webp",
+          "alt": "Leather belt in black with a polished steel buckle, close-up",
+          "photographer": "FULVIO_TOGNON",
+          "photographerUrl": "https://pixabay.com/users/FULVIO_TOGNON-75805/",
+          "page": "https://pixabay.com/photos/buckle-waistbelt-belt-clothing-210449/",
+          "source": "pixabay"
+        }
+      ]
+    }
+  ],
+  "Ballet flat": [
+    {
+      "colour": "black",
+      "photos": [
+        {
+          "id": "pixabay-4855777",
+          "image": "/photos/pixabay-4855777.webp",
+          "alt": "Ballet flats in black nappa leather with a gathered toe detail",
+          "photographer": "ds_30",
+          "photographerUrl": "https://pixabay.com/users/ds_30-1795490/",
+          "page": "https://pixabay.com/photos/detail-dress-elegant-fashionable-4855777/",
+          "source": "pixabay"
+        }
+      ]
+    }
   ]
 }
