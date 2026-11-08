@@ -1,0 +1,53 @@
+// Small, reusable patterns from DESIGN.md.
+
+/// The thread: a visible 2px focus ring in Waid blue. Never remove focus styles.
+@mixin focus-ring($color: var(--c-waid, var(--a-waid)), $offset: 3px) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: $offset;
+  }
+}
+
+/// Hidden visually, still read by screen readers.
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/// The care label: small uppercase mono text in a 1px box.
+@mixin care-label {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: var(--t-label, 0.75rem);
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/// Minimum touch target of 44×44px.
+@mixin touch-target($size: 44px) {
+  min-width: $size;
+  min-height: $size;
+}
+
+/// Wrap motion so it is skipped for people who asked for less of it.
+@mixin motion {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+/// Tabular figures for prices and anything in columns.
+@mixin tabular {
+  font-variant-numeric: tabular-nums;
+}

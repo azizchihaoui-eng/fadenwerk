@@ -1,0 +1,26 @@
+{
+  "name": "@fadenwerk/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fastify REST API for storefront and back office.",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --watch --import tsx src/server.ts",
+    "start": "node --env-file-if-exists=../../.env --import tsx src/server.ts",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fadenwerk/db": "*",
+    "@fadenwerk/shared": "*",
+    "@fastify/cors": "^11.4.1",
+    "@fastify/rate-limit": "^11.2.2",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

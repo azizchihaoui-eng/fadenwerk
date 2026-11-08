@@ -1,0 +1,165 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { canTransition, isWithinReturnWindow, RETURN_WINDOW_DAYS, type OrderStatus } from '@fadenwerk/shared';
+import { generateDemoData, type DemoData } from '../src/seed/generate';
+
+const NOW = new Date('2026-11-08T15:00:00Z');
+const DAY = 24 * 60 * 60 * 1000;
+let data: DemoData;
+
+beforeAll(() => {
+  data = generateDemoData({ seed: 42, now: NOW });
+});
+
+describe('demo catalogue', () => {
+  it('has about 120 products across both departments and unisex', () => {
+    expect(data.products.length).toBeGreaterThanOrEqual(110);
+    expect(data.products.length).toBeLessThanOrEqual(130);
+    const depts = new Set(data.products.map((p) => p.department));
+    expect(depts).toEqual(new Set(['women', 'men', 'unisex']));
+  });
+
+  it('uses unique slugs and SKUs', () => {
+    expect(new Set(data.products.map((p) => p.slug)).size).toBe(data.products.length);
+    expect(new Set(data.variants.map((v) => v.sku)).size).toBe(data.variants.length);
+  });
+
+  it('gives every product at least one colour and one variant', () => {
+    for (const p of data.products) {
+      expect(data.product_colours.some((pc) => pc.product_id === p.id)).toBe(true);
+      expect(data.variants.some((v) => v.product_id === p.id)).toBe(true);
+    }
+  });
+
+  it('only marks a product as on sale when the original price is higher', () => {
+    const onSale = data.products.filter((p) => p.compare_at_cents !== null);
+    expect(onSale.length).toBeGreaterThan(10);
+    for (const p of onSale) expect(p.compare_at_cents!).toBeGreaterThan(p.price_cents);
+  });
+
+  it('has some sold-out and low-stock sizes, and never negative stock', () => {
+    expect(data.variants.some((v) => v.stock_on_hand === 0)).toBe(true);
+    expect(data.variants.some((v) => v.stock_on_hand > 0 && v.stock_on_hand <= 3)).toBe(true);
+    expect(data.variants.every((v) => v.stock_on_hand >= 0 && v.stock_reserved <= v.stock_on_hand)).toBe(true);
+  });
+
+  it('includes new arrivals from the last 30 days', () => {
+    const recent = data.products.filter((p) => NOW.getTime() - p.created_at.getTime() < 30 * DAY);
+    expect(recent.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('demo orders', () => {
+  it('covers about six months up to now, never in the future', () => {
+    expect(data.orders.length).toBeGreaterThan(8000);
+    const times = data.orders.map((o) => o.placed_at.getTime());
+    expect(Math.min(...times)).toBeGreaterThanOrEqual(NOW.getTime() - 183 * DAY);
+    expect(Math.max(...times)).toBeLessThanOrEqual(NOW.getTime());
+  });
+
+  it('has totals that add up', () => {
+    const itemsByOrder = Map.groupBy(data.order_items, (i) => i.order_id);
+    for (const o of data.orders.slice(0, 500)) {
+      const subtotal = (itemsByOrder.get(o.id) ?? []).reduce((s, i) => s + i.unit_price_cents * i.quantity, 0);
+      expect(o.subtotal_cents).toBe(subtotal);
+      expect(o.total_cents).toBe(o.subtotal_cents + o.shipping_cents);
+    }
+  });
+
+  it('splits revenue across all four channels, web first', () => {
+    const byChannel = Map.groupBy(data.orders, (o) => o.channel);
+    const share = (c: string) => (byChannel.get(c as never)?.length ?? 0) / data.orders.length;
+    expect(share('web')).toBeGreaterThan(0.38);
+    expect(share('web')).toBeLessThan(0.48);
+    expect(share('social')).toBeGreaterThan(0.04);
+    expect(share('web')).toBeGreaterThan(share('mobile_web'));
+  });
+
+  it('only ever moves orders along the allowed status workflow', () => {
+    const historyByOrder = Map.groupBy(data.order_status_history, (h) => h.order_id);
+    for (const o of data.orders) {
+      const steps = historyByOrder.get(o.id)!;
+      expect(steps[0]!.from_status).toBeNull();
+      expect(steps[0]!.to_status).toBe('paid');
+      for (const step of steps.slice(1)) {
+        expect(canTransition(step.from_status as OrderStatus, step.to_status)).toBe(true);
+      }
+      expect(steps[steps.length - 1]!.to_status).toBe(o.status);
+    }
+  });
+
+  it('has a shipment exactly for orders that have shipped', () => {
+    const shipped = new Set(data.shipments.map((s) => s.order_id));
+    for (const o of data.orders) {
+      const shouldHaveShipment = ['shipped', 'delivered', 'refunded'].includes(o.status);
+      expect(shipped.has(o.id)).toBe(shouldHaveShipment);
+    }
+  });
+
+  it('includes recent orders in every open state and some late deliveries', () => {
+    const statuses = new Set(data.orders.map((o) => o.status));
+    for (const s of ['paid', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded']) expect(statuses).toContain(s);
+    const late = data.shipments.filter((s) => s.delivered_at === null && s.expected_at.getTime() < NOW.getTime());
+    expect(late.length).toBeGreaterThan(0);
+  });
+});
+
+describe('demo returns', () => {
+  it('starts every return within 30 days of delivery', () => {
+    const shipmentByOrder = new Map(data.shipments.map((s) => [s.order_id, s]));
+    expect(data.returns.length).toBeGreaterThan(500);
+    for (const r of data.returns) {
+      const deliveredAt = shipmentByOrder.get(r.order_id)!.delivered_at;
+      expect(isWithinReturnWindow(deliveredAt, r.created_at)).toBe(true);
+      expect(r.created_at.getTime() - deliveredAt!.getTime()).toBeLessThanOrEqual(RETURN_WINDOW_DAYS * DAY);
+    }
+  });
+
+  it('records a refund amount only for refunded returns', () => {
+    for (const r of data.returns) {
+      if (r.status === 'refunded') expect(r.refund_cents).toBeGreaterThan(0);
+      else expect(r.refund_cents).toBeNull();
+    }
+  });
+
+  it('keeps the overall returns rate realistic for fashion (10–30 %)', () => {
+    const delivered = data.orders.filter((o) => o.status === 'delivered' || o.status === 'refunded').length;
+    const rate = data.returns.length / delivered;
+    expect(rate).toBeGreaterThan(0.1);
+    expect(rate).toBeLessThan(0.3);
+  });
+});
+
+describe('demo chats', () => {
+  it('has open conversations waiting for staff and closed history', () => {
+    const open = data.chat_conversations.filter((c) => c.status === 'open');
+    expect(open.length).toBeGreaterThan(0);
+    expect(data.chat_conversations.length).toBeGreaterThan(400);
+  });
+
+  it('leaves customer messages unread only in open conversations', () => {
+    const openIds = new Set(data.chat_conversations.filter((c) => c.status === 'open').map((c) => c.id));
+    for (const m of data.chat_messages) {
+      if (m.read_at === null) {
+        expect(m.sender).toBe('customer');
+        expect(openIds.has(m.conversation_id)).toBe(true);
+      }
+    }
+  });
+
+  it('fills every placeholder in the message text', () => {
+    expect(data.chat_messages.every((m) => !/\{\w+\}/.test(m.body))).toBe(true);
+  });
+});
+
+describe('determinism', () => {
+  it('produces identical data for the same seed and date', () => {
+    const again = generateDemoData({ seed: 42, now: NOW });
+    expect(again.orders.length).toBe(data.orders.length);
+    expect(again.orders[100]).toEqual(data.orders[100]);
+    expect(again.variants.slice(0, 50)).toEqual(data.variants.slice(0, 50));
+  });
+
+  it('labels itself as demo data', () => {
+    expect(data.meta.find((m) => m.key === 'demo_data')?.value).toMatchObject({ generated: true });
+  });
+});

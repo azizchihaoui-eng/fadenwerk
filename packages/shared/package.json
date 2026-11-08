@@ -1,0 +1,22 @@
+{
+  "name": "@fadenwerk/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zod schemas, business rules, types and design tokens shared by API, storefront and admin.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles/*": "./styles/*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:styles": "sass --no-source-map styles/check.scss"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "sass": "^1.108.1"
+  }
+}

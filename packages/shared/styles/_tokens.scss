@@ -1,0 +1,155 @@
+// Fadenwerk design tokens – source of truth: DESIGN.md §3.
+// Apps include these mixins once on :root (storefront) or the admin root.
+// Components only ever use the custom properties, never raw hex values.
+
+// ---------- Shared: type, space, shape, motion ----------
+@mixin base-tokens {
+  // Font stacks. The families are loaded by each app (next/font, @fontsource-variable);
+  // the app sets --font-display-family etc. and these fall back to system fonts.
+  --font-display: var(--font-display-family, 'Archivo'), 'Arial Narrow', system-ui, sans-serif;
+  --font-ui: var(--font-ui-family, 'Instrument Sans'), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-mono-family, 'IBM Plex Mono'), ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  // Spacing, 4px base
+  --space-1: 0.25rem;  // 4
+  --space-2: 0.5rem;   // 8
+  --space-3: 0.75rem;  // 12
+  --space-4: 1rem;     // 16
+  --space-5: 1.5rem;   // 24
+  --space-6: 2rem;     // 32
+  --space-7: 3rem;     // 48
+  --space-8: 4rem;     // 64
+  --space-9: 6rem;     // 96
+  --space-10: 8rem;    // 128
+
+  // Motion
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  // Layering
+  --z-sticky: 20;
+  --z-scrim: 30;
+  --z-drawer: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-chat: 70;
+
+  @media (prefers-reduced-motion: reduce) {
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+  }
+}
+
+// ---------- Storefront (light only in v1) ----------
+@mixin storefront-tokens {
+  @include base-tokens;
+
+  --c-paper: #ffffff;
+  --c-chalk: #f2f3f6;
+  --c-ink: #13141a;
+  --c-ink-hover: #2b2d36;
+  --c-ink-muted: #5d6068;   // 6.3:1 on paper, 5.7:1 on chalk
+  --c-line: #dcdee4;        // decorative hairlines
+  --c-field: #8a8d96;       // input borders, 3.3:1 on paper
+  --c-waid: #2e45c8;        // the thread: focus, selection, progress. 7.5:1 on paper
+  --c-waid-tint: #e8ebfb;
+  --c-success: #1e7a4c;
+  --c-warning: #9a5b00;
+  --c-danger: #b42318;
+  --c-scrim: rgb(19 20 26 / 0.4);
+  --c-on-ink: #ffffff;
+
+  // Type scale (fluid)
+  --t-display: clamp(2.5rem, 1.4rem + 5vw, 5.5rem);
+  --t-h1: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  --t-h2: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  --t-h3: 1.25rem;
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-label: 0.75rem;
+
+  // Shape
+  --radius-pill: 999px;
+  --radius-tile: 10px;
+  --radius-hero: 16px;
+  --radius-popover: 20px;
+
+  --shadow-overlay: 0 24px 48px -12px rgb(19 20 26 / 0.18);
+
+  // Header heights (used for sticky offsets and scroll-margin)
+  --header-announcement: 36px;
+  --header-main: 76px;
+  --header-categories: 48px;
+
+  color-scheme: light;
+}
+
+// ---------- Admin ----------
+@mixin admin-tokens-light {
+  --a-bg: #f5f6f8;
+  --a-surface: #ffffff;
+  --a-raised: #ffffff;
+  --a-ink: #13141a;
+  --a-ink-muted: #5d6068;
+  --a-line: #e3e5ea;
+  --a-waid: #2e45c8;
+  --a-waid-tint: #e8ebfb;
+  --a-success: #1e7a4c;
+  --a-warning: #9a5b00;
+  --a-danger: #b42318;
+
+  --ch-web: #2e45c8;
+  --ch-mobile-web: #7f92ea;
+  --ch-marketplace: #b7791f;
+  --ch-social: #1f8a70;
+
+  color-scheme: light;
+}
+
+@mixin admin-tokens-dark {
+  --a-bg: #0f1014;
+  --a-surface: #17181e;
+  --a-raised: #1e2028;
+  --a-ink: #ecedf1;
+  --a-ink-muted: #a3a6ae;
+  --a-line: #2a2c35;
+  --a-waid: #8c9bff;
+  --a-waid-tint: #23284a;
+  --a-success: #4cc38a;
+  --a-warning: #e2a33b;
+  --a-danger: #f07167;
+
+  --ch-web: #8c9bff;
+  --ch-mobile-web: #5468d8;
+  --ch-marketplace: #d69a3e;
+  --ch-social: #3db592;
+
+  color-scheme: dark;
+}
+
+/// Admin tokens: light by default, dark via OS setting unless the user picked light,
+/// or explicitly via [data-theme="dark"].
+@mixin admin-tokens {
+  @include base-tokens;
+  @include admin-tokens-light;
+
+  --t-body: 0.875rem;
+  --t-label: 0.75rem;
+  --t-kpi: 1.75rem;
+  --t-title: 1.25rem;
+  --radius: 6px;
+  --radius-pill: 4px;
+  --shadow-popover: 0 12px 32px -8px rgb(19 20 26 / 0.2);
+
+  &[data-theme='dark'] {
+    @include admin-tokens-dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme='light']) {
+      @include admin-tokens-dark;
+    }
+  }
+}

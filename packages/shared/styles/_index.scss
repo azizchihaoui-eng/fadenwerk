@@ -1,0 +1,4 @@
+// Entry point: `@use '@fadenwerk/shared/styles' as fw;`
+@forward 'tokens';
+@forward 'breakpoints';
+@forward 'mixins';

@@ -1,0 +1,40 @@
+// Compiled by `npm run check:styles` to make sure every token and mixin builds.
+@use 'index' as fw;
+
+:root {
+  @include fw.storefront-tokens;
+}
+
+.admin-root {
+  @include fw.admin-tokens;
+}
+
+.check {
+  @include fw.focus-ring;
+  @include fw.touch-target;
+  @include fw.tabular;
+
+  &__label {
+    @include fw.care-label;
+  }
+
+  &__sr {
+    @include fw.visually-hidden;
+  }
+
+  @include fw.up(lg) {
+    display: grid;
+  }
+
+  @include fw.down(md) {
+    display: block;
+  }
+
+  @include fw.hover {
+    color: var(--c-ink-hover);
+  }
+
+  @include fw.motion {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+}
