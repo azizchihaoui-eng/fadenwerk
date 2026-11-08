@@ -469,5 +469,53 @@
         }
       ]
     }
+  ],
+  "Garment-dyed tee": [
+    {
+      "colour": "black",
+      "photos": [
+        {
+          "id": "pixabay-1886001",
+          "image": "/photos/pixabay-1886001.webp",
+          "alt": "Garment-dyed tee in black, laid flat",
+          "photographer": "nattyjeff",
+          "photographerUrl": "https://pixabay.com/users/nattyjeff-1836617/",
+          "page": "https://pixabay.com/photos/blank-tshirt-male-fashion-top-1886001/",
+          "source": "pixabay"
+        }
+      ]
+    }
+  ],
+  "Hiking-sole boot": [
+    {
+      "colour": "moss",
+      "photos": [
+        {
+          "id": "pixabay-4644337",
+          "image": "/photos/pixabay-4644337.webp",
+          "alt": "Hiking-sole boot in moss green nubuck with a padded collar and lugged gum sole",
+          "photographer": "oyontar",
+          "photographerUrl": "https://pixabay.com/users/oyontar-7246137/",
+          "page": "https://pixabay.com/photos/shoes-boots-skin-fashion-nature-4644337/",
+          "source": "pixabay"
+        }
+      ]
+    }
+  ],
+  "Leather bucket bag": [
+    {
+      "colour": "rust",
+      "photos": [
+        {
+          "id": "pixabay-2356179",
+          "image": "/photos/pixabay-2356179.webp",
+          "alt": "Leather bag in rust red with two rolled handles",
+          "photographer": "Marlon_Delibasic",
+          "photographerUrl": "https://pixabay.com/users/Marlon_Delibasic-2105117/",
+          "page": "https://pixabay.com/photos/handbag-fashion-fashionable-woman-2356179/",
+          "source": "pixabay"
+        }
+      ]
+    }
   ]
 }

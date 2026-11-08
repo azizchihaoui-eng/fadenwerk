@@ -24,18 +24,45 @@ if (!KEY) {
 
 /** Products still without photos (template name → search terms). */
 export const QUERIES = {
-  'Cable-knit cardigan': ['knit cardigan'],
-  'Ballet flat': ['ballet flats'],
-  'Knit midi dress': ['knitted dress'],
-  'Roll-top backpack': ['backpack product'],
-  'Packable rain shell': ['rain jacket'],
-  'Jersey t-shirt dress': ['t-shirt dress'],
-  'Poplin wrap blouse': ['white blouse'],
-  'Bucket hat': ['bucket hat'],
-  'Rib-knit cardigan': ['cardigan hanger'],
-  'Canvas overshirt': ['overshirt'],
-  'Pleated midi skirt': ['pleated skirt'],
-  'Leather belt': ['leather belt'],
+  'Merino crew tee': ['grey t-shirt isolated'],
+  'Striped boat-neck top': ['striped shirt isolated'],
+  'Garment-dyed tee': ['black t-shirt isolated'],
+  'Henley top': ['henley shirt'],
+  'Loopback sweatshirt': ['sweatshirt isolated'],
+  'Zip hoodie': ['hoodie isolated'],
+  'Flannel check shirt': ['plaid shirt isolated'],
+  'Denim western shirt': ['denim shirt isolated'],
+  'Camp-collar shirt': ['short sleeve shirt isolated'],
+  'Cotton knit polo': ['polo shirt isolated'],
+  'Mohair-blend vest': ['knitted vest isolated'],
+  'Cashmere-blend turtleneck': ['turtleneck isolated'],
+  'Rib-knit cardigan': ['cardigan isolated'],
+  'Canvas work jacket': ['work jacket isolated'],
+  'Quilted liner jacket': ['quilted jacket isolated'],
+  'Unstructured linen blazer': ['blazer isolated'],
+  'Fleece zip jacket': ['fleece jacket isolated'],
+  'Packable rain shell': ['raincoat isolated'],
+  'Denim trucker jacket': ['denim jacket isolated'],
+  'Carpenter trousers': ['work trousers isolated'],
+  'Pleated wool trousers': ['trousers isolated'],
+  'Utility cargo trousers': ['cargo pants isolated'],
+  'Linen drawstring shorts': ['shorts isolated'],
+  'Straight selvedge jeans': ['jeans isolated'],
+  'Poplin shirt dress': ['shirt dress isolated'],
+  'Pleated midi skirt': ['pleated skirt isolated'],
+  'Denim work skirt': ['denim skirt isolated'],
+  'Knit midi dress': ['knitted dress isolated'],
+  'Canvas court sneaker': ['canvas sneakers isolated'],
+  'Penny loafer': ['loafers isolated'],
+  'Hiking-sole boot': ['hiking boots isolated'],
+  'Canvas tote': ['tote bag isolated'],
+  'Roll-top backpack': ['backpack isolated'],
+  'Leather bucket bag': ['leather handbag isolated'],
+  'Crossbody pouch': ['crossbody bag isolated'],
+  'Bucket hat': ['bucket hat isolated'],
+  'Silk-blend bandana': ['bandana isolated'],
+  'Ribbed socks, 3-pack': ['socks isolated'],
+  'Leather card holder': ['leather wallet isolated'],
 };
 
 const BRANDS = /levi|nike|adidas|zara|h&m|uniqlo|gucci|chanel|louis vuitton|prada|dior|converse|vans|puma|supreme|north face|patagonia/i;
@@ -93,6 +120,7 @@ async function fetchPhotos(ids) {
     const source = Buffer.from(await (await fetch(h.largeImageURL)).arrayBuffer());
     for (const width of [480, 960]) {
       await sharp(source)
+        .flatten({ background: '#ffffff' }) // cut-outs come as transparent PNGs
         .resize({ width, height: Math.round((width * 4) / 3), fit: 'contain', background: '#ffffff' })
         .webp({ quality: 78 })
         .toFile(path.join(outDir, `pixabay-${id}-${width}.webp`));
