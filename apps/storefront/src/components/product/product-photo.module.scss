@@ -19,6 +19,7 @@
   a {
     // Small text, but a 24px-tall touch area (padding doesn't change the line's look)
     display: inline-block;
+    min-width: 24px; // some photographers go by a single letter
     padding-block: 5px;
     color: inherit;
   }

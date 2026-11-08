@@ -214,3 +214,26 @@ describe('determinism', () => {
     expect(data.meta.find((m) => m.key === 'demo_data')?.value).toMatchObject({ generated: true });
   });
 });
+
+describe('product photos', () => {
+  it('sell a photographed product in exactly the colours its photos show', () => {
+    const product = data.products.find((p) => p.slug === 'platform-sandal')!;
+    const colourIds = data.product_colours.filter((pc) => pc.product_id === product.id).map((pc) => pc.colour_id);
+    const images = data.product_images.filter((i) => i.product_id === product.id);
+    expect(images.length).toBeGreaterThan(0);
+    expect(new Set(images.map((i) => i.colour_id))).toEqual(new Set(colourIds));
+  });
+
+  it('adding photos to one product leaves every other product unchanged (prices, stock, colours)', () => {
+    const without = generateDemoData({ seed: 42, now: NOW, photos: {} });
+    const photographed = new Set(data.product_images.filter((i) => i.credit_name).map((i) => i.product_id));
+    const sameFor = (d: DemoData, id: number) => ({
+      product: d.products.find((p) => p.id === id),
+      colours: d.product_colours.filter((pc) => pc.product_id === id),
+      stock: d.variants.filter((v) => v.product_id === id).map((v) => [v.sku, v.stock_on_hand]),
+    });
+    for (const p of data.products.filter((p) => !photographed.has(p.id))) {
+      expect(sameFor(data, p.id)).toEqual(sameFor(without, p.id));
+    }
+  });
+});

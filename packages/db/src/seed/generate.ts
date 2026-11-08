@@ -47,6 +47,8 @@ export interface GenerateOptions {
   now?: Date;
   days?: number;
   customers?: number;
+  /** Product photos per template (defaults to product-photos.json). */
+  photos?: Record<string, PhotoSet[]>;
 }
 
 type SizeSystem = 'clothing' | 'shoes' | 'one_size';
@@ -253,6 +255,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
   const now = options.now ?? new Date();
   const days = options.days ?? 182;
   const customerCount = options.customers ?? 1800;
+  const productPhotos = options.photos ?? PRODUCT_PHOTOS;
   const rng = createRng(seed);
   const nowMs = now.getTime();
   const at = (ms: number) => new Date(ms);
@@ -379,16 +382,13 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
       };
       out.products.push(row);
 
-      // Products with photos come in exactly the colours the photos show; the rest get a random palette
-      const photoSets = PRODUCT_PHOTOS[template.name];
-      let colours: string[];
-      if (photoSets?.length) {
-        colours = photoSets.map((set) => set.colour);
-      } else {
-        const palette = PALETTES[template.palette ?? template.line]!;
-        const colourCount = rng.weighted([[1, 25], [2, 40], [3, 25], [4, 10]] as const);
-        colours = rng.sample(palette, colourCount);
-      }
+      // Products with photos come in exactly the colours the photos show; the rest get a random palette.
+      // The random draw happens either way, so adding photos never shifts the data of other products.
+      const photoSets = productPhotos[template.name];
+      const palette = PALETTES[template.palette ?? template.line]!;
+      const colourCount = rng.weighted([[1, 25], [2, 40], [3, 25], [4, 10]] as const);
+      const randomColours = rng.sample(palette, colourCount);
+      const colours = photoSets?.length ? photoSets.map((set) => set.colour) : randomColours;
       const sizeCodes =
         sizeSystem === 'one_size'
           ? ['OS']
@@ -401,6 +401,8 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
         isShoe: group === 'shoes',
       };
 
+      // Stock comes from the product's own random stream: how many colours it has can't shift other products
+      const stockRng = createRng(Math.imul(seed ^ 0x9e3779b9, id + 1));
       colours.forEach((slug, position) => {
         const colour = colourBySlug.get(slug);
         if (!colour) throw new Error(`Unknown colour "${slug}" for ${template.name}`);
@@ -422,8 +424,8 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
         });
         sizeCodes.forEach((code, si) => {
           const size = sizeByKey.get(`${sizeSystem}:${code}`)!;
-          const roll = rng.next();
-          let onHand = roll < 0.07 ? 0 : roll < 0.19 ? rng.int(1, 3) : rng.int(4, 30);
+          const roll = stockRng.next();
+          let onHand = roll < 0.07 ? 0 : roll < 0.19 ? stockRng.int(1, 3) : stockRng.int(4, 30);
           const edgeSize = sizeCodes.length > 1 && (si === 0 || si === sizeCodes.length - 1);
           if (edgeSize && onHand > 3) onHand = Math.max(4, Math.round(onHand * 0.6));
           const variantId = out.variants.length + 1;

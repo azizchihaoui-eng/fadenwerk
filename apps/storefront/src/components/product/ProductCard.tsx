@@ -10,10 +10,12 @@ import styles from './product-card.module.scss';
 interface ProductCardProps {
   product: Card;
   headingLevel?: 'h2' | 'h3';
+  /** How wide the card is shown, for picking the photo size. Defaults to a 4/3/2-column grid. */
+  sizes?: string;
 }
 
 /** Whole card is one link (stretched over the card); the heart is a separate button above it. */
-export function ProductCard({ product, headingLevel: Heading = 'h3' }: ProductCardProps) {
+export function ProductCard({ product, headingLevel: Heading = 'h3', sizes = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw' }: ProductCardProps) {
   const [first, ...rest] = product.colours;
   const badge = product.stock.level === 'low' ? `${product.stock.left} left` : product.isNew ? 'New in' : null;
 
@@ -21,7 +23,7 @@ export function ProductCard({ product, headingLevel: Heading = 'h3' }: ProductCa
     <article className={styles.card}>
       <div className={styles.media}>
         {product.image ? (
-          <ProductPhoto image={product.image} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className={styles.visual} />
+          <ProductPhoto image={product.image} sizes={sizes} className={styles.visual} />
         ) : (
           <ProductVisual category={product.category} colour={first?.hex} className={styles.visual} />
         )}

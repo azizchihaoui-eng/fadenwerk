@@ -12,8 +12,10 @@ let cartId: string | undefined;
 beforeAll(async () => {
   pool = createPool();
   const { rows } = await pool.query<{ sku: string; available: number }>(
+    // 4–7 available: the bag gets 3 units first, so adding "all available" stays within the 10-per-line limit
+    // and is refused for stock, not for the line limit
     `select sku, (stock_on_hand - stock_reserved)::int as available from variants
-     where stock_on_hand - stock_reserved between 4 and 9 order by id limit 1`,
+     where stock_on_hand - stock_reserved between 4 and 7 order by id limit 1`,
   );
   inStock = rows[0]!;
   const out = await pool.query<{ sku: string }>(`select sku from variants where stock_on_hand = 0 order by id limit 1`);

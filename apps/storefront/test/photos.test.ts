@@ -21,8 +21,8 @@ describe('photoUrl', () => {
 
   it('offers several widths for responsive loading', () => {
     const set = photoSrcSet(RAW);
-    expect(set.split(', ')).toHaveLength(5);
-    expect(set).toMatch(/ 320w$|320w,/);
+    expect(set.split(', ')).toHaveLength(6);
+    expect(set).toContain(' 240w'); // small cards (e.g. the editorial block on the home page)
     expect(set).toContain(' 1280w');
   });
 });

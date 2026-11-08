@@ -9,8 +9,8 @@ and audited with [ShopCheck](../shopcheck).
 ![Fadenwerk demo: browsing and filtering, product page, bag, checkout, back office, returns queue and a live chat between a phone and the inbox](docs/demo.gif)
 
 **Status:** all six milestones done. Storefront, checkout, accounts, back office, deliveries, returns and live chat,
-covered by unit, integration and end-to-end tests, WCAG 2.2 AA checked on every page, ShopCheck score **100/100** on a photographed product
-(98 when the audit lands on a product that still has an illustration, see [ShopCheck audit](#shopcheck-audit)).
+covered by unit, integration and end-to-end tests, WCAG 2.2 AA checked on every page, ShopCheck score **100/100**
+(see [ShopCheck audit](#shopcheck-audit)).
 
 **Try it:** sign in as the demo customer `demo@fadenwerk.example` / `fadenwerk-demo` (invented order history), or check out as a
 guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.
@@ -109,9 +109,10 @@ npm run dev:admin           # http://localhost:5173
   Messages arrive live over a WebSocket with typing and "seen" indicators, an unread badge, reconnects with backoff,
   and falls back to polling. Writing always goes through plain REST calls.
 - **Forms:** contact (with order number for order questions) and newsletter, validated in the browser and on the server with the same schema.
-- **Images:** licensed Unsplash photos for the shoes (9 photos, hand-picked with no visible third-party brands, hotlinked,
-  photographer credited on the product and on `/legal/image-credits`); every other product gets a generated illustration
-  in its colour, in the same 3:4 frame.
+- **Images:** 23 licensed Unsplash photos for 19 styles (shoes, jeans, shirts, knitwear, coat, trousers, bags, beanie, gloves),
+  hand-picked at full size with no visible third-party brands, hotlinked, photographer credited on the product and on
+  `/legal/image-credits`. A photographed product is sold in exactly the colours its photos show. Every other product gets a
+  generated illustration in its colour, in the same 3:4 frame.
 - Accessible by construction: native `<dialog>` for drawers and sheets, visible focus, live-region announcements,
   44px targets, `prefers-reduced-motion`. Checked at 375/768/1024/1440 with no horizontal scroll.
 
@@ -214,11 +215,11 @@ CI runs all of it: the E2E job builds the Docker stack, seeds it and runs Playwr
 
 | | Before polish | Now |
 | --- | --- | --- |
-| Overall | 91 | **100** (shoe page) · 98 (garment page) |
+| Overall | 91 | **100** |
 | Performance | 98 | 98–100 |
 | Accessibility | 99 | 100 |
 | SEO | 99 | 100 |
-| Shop UX | 74 | 92 |
+| Shop UX | 74 | 100 |
 
 What the first audit found, and what changed:
 
@@ -229,11 +230,12 @@ What the first audit found, and what changed:
 - **Swipe gallery not keyboard-scrollable** → focusable, with a visible focus ring.
 - **Missing canonical URL** on the home page (and help, legal pages).
 
-**Product photos.** ShopCheck wants an `<img>` product photo on the first screen. The shoes now have licensed photos and
-a shoe product page scores **100 in every category**. ShopCheck audits the first product the home page links to; when that's a
-garment it still sees the generated illustration (inline SVG) and flags "Product image is too small", so the home-page run
-scores 98. The fix is more photos (`node scripts/unsplash.mjs search`, review the contact sheet, `resolve <ids>`), not swapping
-the SVG for an `<img>` just to pass the rule.
+**Product photos.** ShopCheck wants an `<img>` product photo on the first screen and audits the first product the home
+page links to. The products the home page shows are getting photos first (`node scripts/unsplash.mjs search home`); with the
+gloves photographed, the default audit from the home page scores **100 in every category**. Illustrations stay as inline SVG
+until a product has a real photo: swapping them for an `<img>` just to pass the rule would hide the gap.
+The seed draws every product's random data the same way with or without photos (and stock per product from its own stream),
+so adding a photo never reshuffles other products; a unit test checks that.
 
 **Borderline: blocking time on the mobile home page.** ShopCheck runs mobile with a 4× CPU slowdown; total blocking time
 lands at 130–310 ms over repeated runs against a 200 ms threshold, so it passes or fails from run to run. The cost is the

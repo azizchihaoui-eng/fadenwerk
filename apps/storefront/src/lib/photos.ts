@@ -1,5 +1,5 @@
 /** Widths offered in srcset; the browser picks one for the layout size and screen density. */
-export const PHOTO_WIDTHS = [320, 480, 640, 960, 1280] as const;
+export const PHOTO_WIDTHS = [240, 320, 480, 640, 960, 1280] as const;
 
 /**
  * URL of a product photo at a given width, always 3:4.

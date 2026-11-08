@@ -129,5 +129,211 @@
         }
       ]
     }
+  ],
+  "Barrel-leg jeans": [
+    {
+      "colour": "ink-blue",
+      "photos": [
+        {
+          "id": "9yoXrG6Er_g",
+          "image": "https://images.unsplash.com/photo-1714143136372-ddaf8b606da7?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyODk4fA&ixlib=rb-4.1.0",
+          "alt": "Barrel-leg jeans in mid-blue washed denim with turned-up hems, laid flat",
+          "photographer": "TuanAnh Blue",
+          "photographerUrl": "https://unsplash.com/@blueeyeaa?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-blue-jeans-on-a-white-background-9yoXrG6Er_g?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    },
+    {
+      "colour": "black",
+      "photos": [
+        {
+          "id": "h6PKsr0wDH4",
+          "image": "https://images.unsplash.com/photo-1718252540511-e958742e4165?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyODk5fA&ixlib=rb-4.1.0",
+          "alt": "Barrel-leg jeans in washed black denim with turned-up hems, laid flat",
+          "photographer": "TuanAnh Blue",
+          "photographerUrl": "https://unsplash.com/@blueeyeaa?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-black-jeans-sitting-on-top-of-a-white-floor-h6PKsr0wDH4?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Washed linen shirt": [
+    {
+      "colour": "chalk",
+      "photos": [
+        {
+          "id": "S4f4apZd-hA",
+          "image": "https://images.unsplash.com/photo-1713881587420-113c1c43e28a?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyODk5fA&ixlib=rb-4.1.0",
+          "alt": "Washed linen shirt in chalk with a band collar and short sleeves, on a wooden hanger",
+          "photographer": "tian dayong",
+          "photographerUrl": "https://unsplash.com/@tonnnyj?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-white-shirt-hanging-on-a-clothes-line-S4f4apZd-hA?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    },
+    {
+      "colour": "sky",
+      "photos": [
+        {
+          "id": "SI7Hmk8MXQU",
+          "image": "https://images.unsplash.com/photo-1713881842156-3d9ef36418cc?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyODk5fA&ixlib=rb-4.1.0",
+          "alt": "Washed linen shirt in sky-blue melange with a band collar, on a wooden hanger",
+          "photographer": "tian dayong",
+          "photographerUrl": "https://unsplash.com/@tonnnyj?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-blue-shirt-hanging-on-a-clothes-line-SI7Hmk8MXQU?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Heavyweight pocket tee": [
+    {
+      "colour": "white",
+      "photos": [
+        {
+          "id": "8ACmRoleM24",
+          "image": "https://images.unsplash.com/photo-1778671394516-8270eac13c42?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAwfA&ixlib=rb-4.1.0",
+          "alt": "Heavyweight tee in white on a wooden hanger",
+          "photographer": "Avtar Singh",
+          "photographerUrl": "https://unsplash.com/@avtar9w?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-plain-white-t-shirt-hangs-on-a-wooden-hanger-8ACmRoleM24?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Merino crewneck": [
+    {
+      "colour": "rust",
+      "photos": [
+        {
+          "id": "e9W-oPLQOp8",
+          "image": "https://images.unsplash.com/photo-1773747203295-dc002c421c33?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAwfA&ixlib=rb-4.1.0",
+          "alt": "Merino crewneck in rust with raglan sleeves, laid flat",
+          "photographer": "Yuliia Pakhomova",
+          "photographerUrl": "https://unsplash.com/@yuliia_pak?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-knitted-rust-colored-sweater-with-loose-yarn-e9W-oPLQOp8?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Fisherman jumper": [
+    {
+      "colour": "moss",
+      "photos": [
+        {
+          "id": "GcSXNqXdPOk",
+          "image": "https://images.unsplash.com/photo-1670603917227-3fd6882dbf97?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAwfA&ixlib=rb-4.1.0",
+          "alt": "Fisherman jumper in moss green with cable knit, folded",
+          "photographer": "Asiya Bhat",
+          "photographerUrl": "https://unsplash.com/@istaber?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-green-knitted-piece-of-clothing-GcSXNqXdPOk?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Wool-blend overcoat": [
+    {
+      "colour": "charcoal",
+      "photos": [
+        {
+          "id": "pvCjWi5bATg",
+          "image": "https://images.unsplash.com/photo-1722858958066-97deb3471c89?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAxfA&ixlib=rb-4.1.0",
+          "alt": "Wool-blend overcoat in a black and white bouclé weave, on a hanger",
+          "photographer": "Lisa Anna",
+          "photographerUrl": "https://unsplash.com/@lisaanna195?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-coat-hanging-on-a-coat-rack-in-a-closet-pvCjWi5bATg?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Wide-leg linen trousers": [
+    {
+      "colour": "sand",
+      "photos": [
+        {
+          "id": "Ok9zDSlE2bI",
+          "image": "https://images.unsplash.com/photo-1789110853687-71692f0e86be?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAxfA&ixlib=rb-4.1.0",
+          "alt": "Wide-leg linen trousers in sand with an elastic waist, seen from behind",
+          "photographer": "engin akyurt",
+          "photographerUrl": "https://unsplash.com/@enginakyurt?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/woman-in-white-shirt-and-trousers-Ok9zDSlE2bI?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Linen midi dress": [
+    {
+      "colour": "oat",
+      "photos": [
+        {
+          "id": "j2xVSId3nWI",
+          "image": "https://images.unsplash.com/photo-1578747522302-b987fbec4465?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAxfA&ixlib=rb-4.1.0",
+          "alt": "Linen midi dress in oat, close-up of the sleeveless neckline on a hanger",
+          "photographer": "Content Pixie",
+          "photographerUrl": "https://unsplash.com/@contentpixie?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/gold-colored-pendant-necklace-on-hanged-dress-j2xVSId3nWI?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Relaxed chinos": [
+    {
+      "colour": "sand",
+      "photos": [
+        {
+          "id": "lBi04ECUJfw",
+          "image": "https://images.unsplash.com/photo-1711443813147-def27861b9af?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAyfA&ixlib=rb-4.1.0",
+          "alt": "Relaxed chinos in sand with a drawstring waist, folded flat",
+          "photographer": "saeed karimi",
+          "photographerUrl": "https://unsplash.com/@saeedkarimistudio?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-glasses-a-book-and-a-pair-of-pants-on-a-table-lBi04ECUJfw?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Leather weekender": [
+    {
+      "colour": "cognac",
+      "photos": [
+        {
+          "id": "PpzBE1hWeGI",
+          "image": "https://images.unsplash.com/photo-1525103504173-8dc1582c7430?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAyfA&ixlib=rb-4.1.0",
+          "alt": "Leather weekender in dark cognac with rolled handles",
+          "photographer": "Jed Owen",
+          "photographerUrl": "https://unsplash.com/@jediahowen?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/brown-leather-duffel-bag-in-middle-on-gray-asphalt-road-PpzBE1hWeGI?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Wool beanie": [
+    {
+      "colour": "rust",
+      "photos": [
+        {
+          "id": "03V5lIoIH0Q",
+          "image": "https://images.unsplash.com/photo-1612887726773-e64e20cf08fe?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTcyOTAzfA&ixlib=rb-4.1.0",
+          "alt": "Wool beanie in rust with a turned-up cuff",
+          "photographer": "Iamninoslav",
+          "photographerUrl": "https://unsplash.com/@iamninoslav?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-hand-holding-a-brown-hat-on-top-of-a-white-surface-03V5lIoIH0Q?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Wool-blend gloves": [
+    {
+      "colour": "grey-melange",
+      "photos": [
+        {
+          "id": "PCw9W3FoJUo",
+          "image": "https://images.unsplash.com/photo-1733652220367-367b63bd68fb?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTczNjE3fA&ixlib=rb-4.1.0",
+          "alt": "Wool-blend gloves in grey melange with ribbed cuffs, laid flat on wood",
+          "photographer": "G",
+          "photographerUrl": "https://unsplash.com/@visualsbying?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-pair-of-gloves-sitting-on-top-of-a-wooden-floor-PCw9W3FoJUo?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
   ]
 }

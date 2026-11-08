@@ -103,7 +103,8 @@ export async function HomePage({ department }: { department: ShopDepartment }) {
               <ul role="list" className={styles.editorialProducts}>
                 {linen.items.map((p) => (
                   <li key={p.id}>
-                    <ProductCard product={p} />
+                    {/* Three small cards in the narrower editorial column */}
+                    <ProductCard product={p} sizes="(min-width: 1024px) 14vw, 30vw" />
                   </li>
                 ))}
               </ul>
