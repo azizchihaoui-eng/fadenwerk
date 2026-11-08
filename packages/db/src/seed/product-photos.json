@@ -607,5 +607,50 @@
         }
       ]
     }
+  ],
+  "Rib-knit cardigan": [
+    {
+      "colour": "charcoal",
+      "photos": [
+        {
+          "id": "694K2AhsFLA",
+          "image": "https://images.unsplash.com/photo-1731399211410-e3ffe1560310?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTgxMDIzfA&ixlib=rb-4.1.0",
+          "alt": "Rib-knit cardigans folded in a stack: coral, charcoal and ochre",
+          "photographer": "Anna Evans",
+          "photographerUrl": "https://unsplash.com/@anevans?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-stack-of-three-knitted-blankets-sitting-on-top-of-each-other-694K2AhsFLA?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Hiking socks": [
+    {
+      "colour": "grey-melange",
+      "photos": [
+        {
+          "id": "YHmZBuNCLvQ",
+          "image": "https://images.unsplash.com/photo-1615486364462-ef6363adbc18?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTgxMDI0fA&ixlib=rb-4.1.0",
+          "alt": "Hiking socks in textured wool knit: grey, purple and yellow, laid flat",
+          "photographer": "Mockup Graphics",
+          "photographerUrl": "https://unsplash.com/@mockupgraphics?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/blue-and-black-socks-on-white-background-YHmZBuNCLvQ?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Organic cotton socks, 5-pack": [
+    {
+      "colour": "navy",
+      "photos": [
+        {
+          "id": "RFGrTK9oE3s",
+          "image": "https://images.unsplash.com/photo-1641399050826-9616c90427bb?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTgxMDI0fA&ixlib=rb-4.1.0",
+          "alt": "Organic cotton socks in rib knit, folded in a stack: red, sky and navy",
+          "photographer": "The Happy Toe",
+          "photographerUrl": "https://unsplash.com/@thehappytoe?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-stack-of-three-socks-sitting-on-top-of-a-wooden-table-RFGrTK9oE3s?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
   ]
 }

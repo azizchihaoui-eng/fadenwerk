@@ -111,7 +111,7 @@ npm run dev:admin           # http://localhost:5173
   Messages arrive live over a WebSocket with typing and "seen" indicators, an unread badge, reconnects with backoff,
   and falls back to polling. Writing always goes through plain REST calls.
 - **Forms:** contact (with order number for order questions) and newsletter, validated in the browser and on the server with the same schema.
-- **Images:** 41 licensed stock photos for 35 styles: 35 from Unsplash (hotlinked, as Unsplash asks) and 6 from Pixabay (belts, tee, hiking boot, bag,
+- **Images:** 44 licensed stock photos for 38 styles: 38 from Unsplash (hotlinked, as Unsplash asks) and 6 from Pixabay (belts, tee, hiking boot, bag,
   ballet flat; downloaded to `public/photos/` as 480/960 px WebP, since Pixabay doesn't allow hotlinking). Shoes, jeans, shirts, tees, knitwear, coat, trousers, bags, hats, scarves, gloves,
   hand-picked at full size with no visible third-party brands, hotlinked, photographer credited on the product and on
   `/legal/image-credits`. A photographed product is sold in exactly the colours its photos show. Every other product gets a

@@ -106,7 +106,26 @@ const REST = {
   'Leather card holder': ['leather card holder'],
 };
 
-export const QUERY_SETS = { shoes: SHOES, garments: GARMENTS, home: HOME, rest: REST };
+/** Round 5: products not searched before. */
+const ROUND5 = {
+  'Cropped cotton tank': ['tank top flat lay'],
+  'Soft-drape blouse': ['silk blouse hanger'],
+  'Rib-knit cardigan': ['cardigan folded'],
+  'Drawstring cotton trousers': ['cotton pants folded'],
+  'Utility cargo trousers': ['cargo pants folded'],
+  'Tailored shorts': ['chino shorts'],
+  'Tapered rigid jeans': ['raw denim jeans'],
+  'High-rise straight jeans': ['jeans flat lay'],
+  'Loose carpenter jeans': ['carpenter jeans'],
+  'Denim work skirt': ['denim skirt flat lay'],
+  'Utility boiler suit': ['jumpsuit hanger'],
+  'Nylon belt bag': ['belt bag'],
+  'Webbing belt': ['canvas belt'],
+  'Hiking socks': ['wool socks'],
+  'Organic cotton socks, 5-pack': ['white socks'],
+};
+
+export const QUERY_SETS = { shoes: SHOES, garments: GARMENTS, home: HOME, rest: REST, round5: ROUND5 };
 
 const BRANDS = /levi|wrangler|lee jeans|diesel|zara|h&m|uniqlo|patagonia|carhartt|north face|ralph lauren|polo ralph|tommy hilfiger|supreme|champion|lacoste|burberry|nike|adidas|converse|vans|puma|reebok|jordan|asics|new balance|timberland|martens|ugg|fila|skechers|gucci|louis vuitton|chanel|balenciaga|yeezy|crocs|birkenstock|clarks|veja|on running|hoka|salomon|common projects|golden goose/i;
 
