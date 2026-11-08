@@ -109,7 +109,7 @@ npm run dev:admin           # http://localhost:5173
   Messages arrive live over a WebSocket with typing and "seen" indicators, an unread badge, reconnects with backoff,
   and falls back to polling. Writing always goes through plain REST calls.
 - **Forms:** contact (with order number for order questions) and newsletter, validated in the browser and on the server with the same schema.
-- **Images:** 23 licensed Unsplash photos for 19 styles (shoes, jeans, shirts, knitwear, coat, trousers, bags, beanie, gloves),
+- **Images:** 29 licensed Unsplash photos for 24 styles (shoes, jeans, shirts, tees, knitwear, coat, trousers, bags, hats, scarves, gloves),
   hand-picked at full size with no visible third-party brands, hotlinked, photographer credited on the product and on
   `/legal/image-credits`. A photographed product is sold in exactly the colours its photos show. Every other product gets a
   generated illustration in its colour, in the same 3:4 frame.

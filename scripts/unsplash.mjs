@@ -55,7 +55,6 @@ const GARMENTS = {
 
 /** Products the home page shows (rails and the linen edit), still without photos. */
 const HOME = {
-  'Wool-blend gloves': ['wool gloves'],
   'Fine rib long-sleeve': ['long sleeve top folded'],
   'Cable-knit cardigan': ['knit cardigan hanger'],
   'Ballet flat': ['leather ballet flats'],

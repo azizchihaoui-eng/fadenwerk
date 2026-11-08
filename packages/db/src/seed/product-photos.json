@@ -335,5 +335,93 @@
         }
       ]
     }
+  ],
+  "Fine rib long-sleeve": [
+    {
+      "colour": "charcoal",
+      "photos": [
+        {
+          "id": "sgx6AIOB7Ak",
+          "image": "https://images.unsplash.com/photo-1548768041-2fceab4c0b85?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc2MzIyfA&ixlib=rb-4.1.0",
+          "alt": "Fine rib long-sleeve tops folded in a stack, charcoal on top",
+          "photographer": "Mnz",
+          "photographerUrl": "https://unsplash.com/@mnzoutfits?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/three-blackgreyand-brown-v-neck-shirt-on-black-surface-sgx6AIOB7Ak?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Lambswool scarf": [
+    {
+      "colour": "grey-melange",
+      "photos": [
+        {
+          "id": "7MJKlYg6Tc8",
+          "image": "https://images.unsplash.com/photo-1737061556932-f4930f59b8d0?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc2MzIyfA&ixlib=rb-4.1.0",
+          "alt": "Lambswool scarf in grey melange with ribbed ends, rolled up on wooden boards",
+          "photographer": "Maria Kovalets",
+          "photographerUrl": "https://unsplash.com/@marylooo?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-gray-and-white-knitted-blanket-laying-on-top-of-a-wooden-floor-7MJKlYg6Tc8?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    },
+    {
+      "colour": "ecru",
+      "photos": [
+        {
+          "id": "DkDOtTnWObY",
+          "image": "https://images.unsplash.com/photo-1737044971301-6f478e2ab753?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc2MzIzfA&ixlib=rb-4.1.0",
+          "alt": "Lambswool scarf in ecru with ribbed ends, rolled up on wooden boards",
+          "photographer": "Maria Kovalets",
+          "photographerUrl": "https://unsplash.com/@marylooo?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-white-crocheted-blanket-laying-on-a-wooden-floor-DkDOtTnWObY?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Boxy linen tee": [
+    {
+      "colour": "grey-melange",
+      "photos": [
+        {
+          "id": "maHb1ki_X3o",
+          "image": "https://images.unsplash.com/photo-1693443688057-85f57b872a3c?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc2MzIzfA&ixlib=rb-4.1.0",
+          "alt": "Boxy linen tee in grey melange with a split neckline, on a wooden hanger",
+          "photographer": "tian dayong",
+          "photographerUrl": "https://unsplash.com/@tonnnyj?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-t-shirt-hanging-on-a-clothes-line-maHb1ki_X3o?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Six-panel cap": [
+    {
+      "colour": "oat",
+      "photos": [
+        {
+          "id": "gcZcCqpGEw0",
+          "image": "https://images.unsplash.com/photo-1656166229825-8bb5c3214111?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc2MzIzfA&ixlib=rb-4.1.0",
+          "alt": "Six-panel cap in oat linen, without logo",
+          "photographer": "Benjamin R.",
+          "photographerUrl": "https://unsplash.com/@dapperprofessional?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/a-hat-on-a-persons-head-gcZcCqpGEw0?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
+  ],
+  "Linen scarf": [
+    {
+      "colour": "oat",
+      "photos": [
+        {
+          "id": "AXWyDjC_Y3U",
+          "image": "https://images.unsplash.com/photo-1591625591034-75d303d2e1a4?ixid=M3wxMTI3NjM4fDB8MXxhbGx8fHx8fHx8fHwxNzk0MTc2MzI0fA&ixlib=rb-4.1.0",
+          "alt": "Linen scarves in natural and oat with fringed ends, folded in a stack",
+          "photographer": "Maite Oñate",
+          "photographerUrl": "https://unsplash.com/@maiteonate?utm_source=fadenwerk&utm_medium=referral",
+          "page": "https://unsplash.com/photos/white-textile-on-brown-wooden-table-AXWyDjC_Y3U?utm_source=fadenwerk&utm_medium=referral"
+        }
+      ]
+    }
   ]
 }
