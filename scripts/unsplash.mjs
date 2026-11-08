@@ -8,7 +8,7 @@
  * Needs UNSPLASH_ACCESS_KEY in .env (free key from unsplash.com/developers). The key is never committed.
  * Following the Unsplash API guidelines, images are hotlinked from images.unsplash.com and every photo is credited.
  */
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -70,16 +70,68 @@ const HOME = {
   'Linen scarf': ['linen scarf'],
 };
 
-export const QUERY_SETS = { shoes: SHOES, garments: GARMENTS, home: HOME };
+/** Round 4: the rest of the catalogue, product shots only (categories without usable results are left out). */
+const REST = {
+  'Merino crew tee': ['grey t-shirt flat lay'],
+  'Striped boat-neck top': ['striped shirt folded'],
+  'Garment-dyed tee': ['black t-shirt hanger'],
+  'Henley top': ['henley shirt'],
+  'Loopback sweatshirt': ['sweatshirt flat lay'],
+  'Zip hoodie': ['hoodie hanger'],
+  'Canvas overshirt': ['overshirt hanger'],
+  'Flannel check shirt': ['flannel shirt folded'],
+  'Chore shirt': ['chore coat'],
+  'Camp-collar shirt': ['short sleeve shirt hanger'],
+  'Denim western shirt': ['denim shirt folded'],
+  'Cotton knit polo': ['knit polo shirt'],
+  'Mohair-blend vest': ['knit vest'],
+  'Half-zip knit': ['half zip sweater'],
+  'Cashmere-blend turtleneck': ['turtleneck sweater folded'],
+  'Canvas work jacket': ['canvas jacket hanger'],
+  'Waxed field jacket': ['waxed jacket'],
+  'Quilted liner jacket': ['quilted jacket'],
+  'Unstructured linen blazer': ['linen blazer hanger'],
+  'Fleece zip jacket': ['fleece jacket'],
+  'Carpenter trousers': ['work pants folded'],
+  'Pleated wool trousers': ['wool trousers'],
+  'Linen drawstring shorts': ['linen shorts'],
+  'Straight selvedge jeans': ['selvedge denim'],
+  'Poplin shirt dress': ['shirt dress hanger'],
+  'Pleated midi skirt': ['pleated skirt hanger'],
+  'Tiered cotton skirt': ['cotton skirt hanger'],
+  'Leather bucket bag': ['leather bucket bag'],
+  'Crossbody pouch': ['small crossbody bag'],
+  'Silk-blend bandana': ['bandana'],
+  'Ribbed socks, 3-pack': ['socks flat lay'],
+  'Leather card holder': ['leather card holder'],
+};
+
+export const QUERY_SETS = { shoes: SHOES, garments: GARMENTS, home: HOME, rest: REST };
 
 const BRANDS = /levi|wrangler|lee jeans|diesel|zara|h&m|uniqlo|patagonia|carhartt|north face|ralph lauren|polo ralph|tommy hilfiger|supreme|champion|lacoste|burberry|nike|adidas|converse|vans|puma|reebok|jordan|asics|new balance|timberland|martens|ugg|fila|skechers|gucci|louis vuitton|chanel|balenciaga|yeezy|crocs|birkenstock|clarks|veja|on running|hoka|salomon|common projects|golden goose/i;
 
+/**
+ * GET the Unsplash API. Search results are cached on disk as they arrive, so hitting the hourly limit
+ * halfway through a run loses nothing, and a rerun only spends requests on the queries still missing.
+ */
 async function api(pathname) {
+  const cacheable = pathname.startsWith('/search/');
+  const cacheFile = path.join(root, '.cache', 'unsplash', 'q', `${Buffer.from(pathname).toString('base64url')}.json`);
+  if (cacheable && existsSync(cacheFile)) return JSON.parse(readFileSync(cacheFile, 'utf8'));
   const res = await fetch(`https://api.unsplash.com${pathname}`, {
     headers: { Authorization: `Client-ID ${KEY}`, 'Accept-Version': 'v1' },
   });
+  if (res.status === 403 && (await res.clone().text()).includes('Rate Limit')) {
+    console.error(`Hourly limit reached (${res.headers.get('x-ratelimit-limit') ?? 50}/hour). Results so far are cached; run the same command again later.`);
+    process.exit(2);
+  }
   if (!res.ok) throw new Error(`Unsplash ${pathname} answered ${res.status}: ${await res.text()}`);
-  return res.json();
+  const data = await res.json();
+  if (cacheable) {
+    mkdirSync(path.dirname(cacheFile), { recursive: true });
+    writeFileSync(cacheFile, JSON.stringify(data));
+  }
+  return data;
 }
 
 async function search(set = 'shoes', only) {
