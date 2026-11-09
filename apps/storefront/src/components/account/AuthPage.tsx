@@ -34,12 +34,15 @@ export function AuthPage({ title, children, switchText, switchHref, switchLabel 
             <CheckIcon size={18} /> Check out faster with saved addresses
           </li>
           <li>
-            <CheckIcon size={18} /> Start returns online (next release)
+            <CheckIcon size={18} /> Start returns online
           </li>
         </ul>
-        <p className={styles.demoHint}>
-          Demo account: <code>demo@fadenwerk.example</code> / <code>fadenwerk-demo</code>. It has six months of invented order history.
-        </p>
+        {/* Public deployments use their own passwords, so they hide the local demo hint */}
+        {process.env.NEXT_PUBLIC_DEMO_LOGINS !== 'false' ? (
+          <p className={styles.demoHint}>
+            Demo account: <code>demo@fadenwerk.example</code> / <code>fadenwerk-demo</code>. It has six months of invented order history.
+          </p>
+        ) : null}
       </aside>
     </div>
   );

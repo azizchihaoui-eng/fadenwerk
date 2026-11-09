@@ -10,6 +10,8 @@ RUN npm ci --workspace @fadenwerk/admin --include-workspace-root --ignore-script
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/admin apps/admin
+ARG VITE_DEMO_LOGINS=true
+ENV VITE_DEMO_LOGINS=$VITE_DEMO_LOGINS
 RUN npm run build -w @fadenwerk/admin
 
 # ---------- serve ----------

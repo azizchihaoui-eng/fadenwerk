@@ -1,0 +1,11 @@
+# What Cloud Build uploads: the repo without dependencies, build output, caches and secrets
+.git
+.gitignore
+#!include:.gitignore
+.env
+.env.*
+!.env.example
+.cache/
+.demo-frames/
+docs/demo.gif
+e2e/

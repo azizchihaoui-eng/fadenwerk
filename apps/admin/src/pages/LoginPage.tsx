@@ -11,6 +11,9 @@ const DEMO = [
   { email: 'jan@fadenwerk.example', role: 'Warehouse: fulfil orders, stock' },
 ];
 
+// Local builds list the demo accounts; a public deployment (own passwords) builds with VITE_DEMO_LOGINS=false
+const SHOW_DEMO_LOGINS = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_DEMO_LOGINS !== 'false';
+
 export function LoginPage() {
   const { data: staff } = useStaff();
   const signIn = useSignIn();
@@ -58,21 +61,23 @@ export function LoginPage() {
         <Button type="submit" variant="primary" disabled={signIn.isPending}>
           {signIn.isPending ? 'Signing in…' : 'Sign in'}
         </Button>
-        <div className={styles.demoAccounts}>
-          <p>
-            Demo accounts, password <code>fadenwerk-staff</code>:
-          </p>
-          <ul>
-            {DEMO.map((d) => (
-              <li key={d.email}>
-                <button type="button" onClick={() => { setEmail(d.email); setPassword('fadenwerk-staff'); }}>
-                  {d.email}
-                </button>{' '}
-                <span>{d.role}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {SHOW_DEMO_LOGINS ? (
+          <div className={styles.demoAccounts}>
+            <p>
+              Demo accounts, password <code>fadenwerk-staff</code>:
+            </p>
+            <ul>
+              {DEMO.map((d) => (
+                <li key={d.email}>
+                  <button type="button" onClick={() => { setEmail(d.email); setPassword('fadenwerk-staff'); }}>
+                    {d.email}
+                  </button>{' '}
+                  <span>{d.role}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </form>
     </div>
   );
