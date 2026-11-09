@@ -6,6 +6,7 @@ uses the separate gcloud configuration `personal`. Planned for two weeks; it shu
 
 | | URL |
 | --- | --- |
+| Short links | https://fadenwerk-aziz.web.app (shop) · https://fadenwerk-office.web.app (back office) |
 | Shop | https://fadenwerk-shop-203535898241.europe-west3.run.app |
 | Back office | https://fadenwerk-office-203535898241.europe-west3.run.app |
 | API | https://fadenwerk-api-203535898241.europe-west3.run.app (used by the two above) |
@@ -31,6 +32,15 @@ Browser ──> fadenwerk-shop (Next.js)  ──/api proxy──┐
 | Data | Cloud Run job `fadenwerk-seed` (API image, `npm run seed`), passwords from the secrets |
 | Costs | Budget alert at 20 € (50/90/100 %). Mostly the database (~10 €/month); the services scale to zero |
 
+## Short links (Firebase Hosting)
+
+Firebase Hosting sites `fadenwerk-aziz` and `fadenwerk-office` answer with a **302 redirect** to the Cloud Run address,
+keeping the path. Not a proxy like DocFlow: Firebase forwards only a cookie named `__session` to Cloud Run, and
+Fadenwerk uses several cookies (sign-in, bag, chat, department, staff), so proxying would break sign-in and the bag.
+The address bar shows the run.app address after the redirect. A config release is one `POST …/versions`
+(`{"redirects":[{"regex":"^/(.*)$","location":"https://<service>/:1","statusCode":302}]}`), finalize, release.
+The day-14 shutdown leaves these sites in place; they then point at deleted services.
+
 ## Security
 
 - **Own passwords:** the public demo passwords from the README don't work online; the sign-in pages don't show them
@@ -46,6 +56,8 @@ Browser ──> fadenwerk-shop (Next.js)  ──/api proxy──┐
   back-office data without a session → 401, reviewer writes → 403.
 
 ## Logins
+
+A local copy lives in `secrets/demo-logins.txt` (git-ignored). From Secret Manager:
 
 ```bash
 export CLOUDSDK_ACTIVE_CONFIG_NAME=personal

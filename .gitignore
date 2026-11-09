@@ -26,3 +26,6 @@ next-env.d.ts
 # Local caches (e.g. photo search results)
 .cache/
 .demo-frames/
+
+# Local copies of deployment logins (never committed)
+secrets/
