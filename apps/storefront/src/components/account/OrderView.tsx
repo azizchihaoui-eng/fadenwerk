@@ -176,7 +176,9 @@ export function OrderView({ order, token }: { order: OrderDetail; token?: string
               ))}
             </ul>
           ) : null}
-          {canReturn ? <ReturnForm orderNumber={order.number} items={order.items} token={token} /> : null}
+          {/* Stays mounted after the last item is returned: the page refreshes right after a return is registered,
+              and unmounting here would wipe the confirmation (RMA number, refund) the customer just got */}
+          <ReturnForm orderNumber={order.number} items={order.items} token={token} />
         </section>
       ) : null}
     </div>

@@ -114,8 +114,10 @@ describe('Live chat widget', () => {
     await waitFor(() => expect((screen.getByLabelText('Your name') as HTMLInputElement).value).toBe('Lena Brandt'));
     expect((screen.getByLabelText(/Order number/) as HTMLInputElement).value).toBe('FW-10482');
 
+    // Escape works from anywhere inside the panel (focus it explicitly: slow machines may not have moved focus yet)
+    await user.click(screen.getByLabelText('Your name'));
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('shows how many staff replies are unread on the launcher', async () => {
@@ -132,5 +134,21 @@ describe('Live chat widget', () => {
     renderWidget();
     const launcher = screen.getByRole('button', { name: /Chat with us/ });
     await waitFor(() => expect(launcher.textContent).toContain('1 new reply'));
+  });
+});
+
+describe('Return confirmation', () => {
+  it('stays on screen when the page refreshes with every item returned', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ rmaNumber: 'RMA-20040', refundEstimate: 5990 }), { status: 201 })));
+    const user = userEvent.setup();
+    const { rerender } = render(<ReturnForm orderNumber="FW-10482" items={[item({})]} />);
+    await user.click(screen.getByRole('button', { name: 'Start a return' }));
+    await user.click(screen.getByRole('checkbox', { name: /Linen Shirt/ }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Reason' }), 'too_big');
+    await user.click(screen.getByRole('button', { name: 'Register return' }));
+    await screen.findByText('RMA-20040');
+    // router.refresh() brings the order back with nothing left to return
+    rerender(<ReturnForm orderNumber="FW-10482" items={[item({ returnable: 0 })]} />);
+    expect(screen.getByText('RMA-20040')).toBeTruthy();
   });
 });
