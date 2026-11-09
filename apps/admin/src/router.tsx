@@ -12,6 +12,7 @@ const ChatPage = lazy(() => import('@/pages/ChatPage').then((m) => ({ default: m
 const DeliveriesPage = lazy(() => import('@/pages/DeliveriesPage').then((m) => ({ default: m.DeliveriesPage })));
 const ReturnPage = lazy(() => import('@/pages/ReturnsPage').then((m) => ({ default: m.ReturnPage })));
 const ReturnsPage = lazy(() => import('@/pages/ReturnsPage').then((m) => ({ default: m.ReturnsPage })));
+const TeamPage = lazy(() => import('@/pages/TeamPage').then((m) => ({ default: m.TeamPage })));
 const AuditPage = lazy(() => import('@/pages/AuditPage').then((m) => ({ default: m.AuditPage })));
 const CustomerPage = lazy(() => import('@/pages/CustomersPage').then((m) => ({ default: m.CustomerPage })));
 const CustomersPage = lazy(() => import('@/pages/CustomersPage').then((m) => ({ default: m.CustomersPage })));
@@ -57,11 +58,12 @@ export const router = createBrowserRouter([
           { path: 'deliveries', element: <Allow permission="deliveries.view"><DeliveriesPage /></Allow> },
           { path: 'returns', element: <Allow permission="returns.view"><ReturnsPage /></Allow> },
           { path: 'returns/:rma', element: <Allow permission="returns.view"><ReturnPage /></Allow> },
-          { path: 'chat', element: <Allow permission="chat.reply"><ChatPage /></Allow> },
-          { path: 'chat/:id', element: <Allow permission="chat.reply"><ChatPage /></Allow> },
+          { path: 'chat', element: <Allow permission="chat.view"><ChatPage /></Allow> },
+          { path: 'chat/:id', element: <Allow permission="chat.view"><ChatPage /></Allow> },
           { path: 'inventory', element: <Allow permission="inventory.view"><InventoryPage /></Allow> },
           { path: 'customers', element: <Allow permission="customers.view"><CustomersPage /></Allow> },
           { path: 'customers/:id', element: <Allow permission="customers.view"><CustomerPage /></Allow> },
+          { path: 'team', element: <Allow permission="team.view"><TeamPage /></Allow> },
           { path: 'audit', element: <Allow permission="audit.view"><AuditPage /></Allow> },
           { path: '*', element: <NotFoundPage /> },
         ],

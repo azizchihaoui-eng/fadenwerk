@@ -49,6 +49,7 @@ export const authRoutes: FastifyPluginAsync<Options> = async (app, { users, sess
       throw new ApiError(401, 'invalid_credentials', 'That e-mail and password don’t match. Please try again.');
     }
     await signIn(request, reply, found.id);
+    await users.recordLogin(found.id);
     return { id: found.id, name: found.name, email: found.email, role: found.role };
   });
 

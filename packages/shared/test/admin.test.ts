@@ -103,3 +103,23 @@ describe('returns and chat rules', () => {
     expect(startChatSchema.safeParse({ name: 'Lena', message: '   ' }).success).toBe(false);
   });
 });
+
+describe('read-only viewer role', () => {
+  it('can open every back-office page', () => {
+    for (const p of ['overview.view', 'orders.view', 'inventory.view', 'customers.view', 'audit.view', 'deliveries.view', 'returns.view', 'chat.view', 'team.view'] as const) {
+      expect(can('viewer', p), p).toBe(true);
+    }
+  });
+
+  it('can change nothing', () => {
+    for (const p of ['orders.fulfil', 'orders.cancel', 'inventory.restock', 'deliveries.scan', 'returns.handle', 'returns.decide', 'chat.reply'] as const) {
+      expect(can('viewer', p), p).toBe(false);
+    }
+  });
+
+  it('sees the team but not who signed in when: that stays with admins', () => {
+    expect(can('viewer', 'team.activity')).toBe(false);
+    expect(can('support', 'team.activity')).toBe(false);
+    expect(can('admin', 'team.activity')).toBe(true);
+  });
+});

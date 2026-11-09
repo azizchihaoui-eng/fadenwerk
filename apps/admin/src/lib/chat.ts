@@ -46,7 +46,7 @@ function apply(client: QueryClient, event: ChatEvent) {
 export function useChatLive() {
   const can = useCan();
   const client = useQueryClient();
-  const allowed = can('chat.reply');
+  const allowed = can('chat.view');
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export function useUnreadChats() {
   return useQuery({
     queryKey: ['chats-unread'],
     queryFn: () => api<{ count: number }>('/admin/chats/unread'),
-    enabled: can('chat.reply'),
+    enabled: can('chat.view'),
     refetchInterval: 60_000,
     select: (d) => d.count,
   });

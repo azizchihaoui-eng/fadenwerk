@@ -492,7 +492,7 @@ export function generateDemoData(options: GenerateOptions = {}): DemoData {
   }
 
   // ---------- People ----------
-  const staffIds: Record<string, number[]> = { admin: [], support: [], warehouse: [] };
+  const staffIds: Record<string, number[]> = { admin: [], support: [], warehouse: [], viewer: [] };
   for (const s of STAFF) {
     const id = out.users.length + 1;
     out.users.push({ id, email: s.email, name: s.name, password_hash: null, role: s.role, created_at: at(nowMs - 600 * DAY) });

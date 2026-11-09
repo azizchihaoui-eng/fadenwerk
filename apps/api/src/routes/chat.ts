@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { chatListQuerySchema, chatMessageSchema, startChatSchema, type ChatEvent } from '@fadenwerk/shared';
+import { can, chatListQuerySchema, chatMessageSchema, startChatSchema, type ChatEvent } from '@fadenwerk/shared';
 import { requireStaff } from '../admin/staff';
 import { writeAudit } from '../admin/audit';
 import type { ChatHub } from '../chat/hub';
@@ -91,19 +91,20 @@ export const chatRoutes: FastifyPluginAsync<Options> = async (app, { chats, hub,
   });
 
   // ---------- Staff ----------
+  // Reading the inbox needs chat.view (read-only viewers too); everything that changes a chat needs chat.reply
   app.get('/admin/chats', async (request) => {
-    const staff = requireStaff(request, 'chat.reply');
+    const staff = requireStaff(request, 'chat.view');
     const { filter } = chatListQuerySchema.parse(request.query);
     return chats.list(filter, staff.id);
   });
 
   app.get('/admin/chats/unread', async (request) => {
-    requireStaff(request, 'chat.reply');
+    requireStaff(request, 'chat.view');
     return { count: await chats.unreadCount() };
   });
 
   app.get('/admin/chats/:id', async (request) => {
-    requireStaff(request, 'chat.reply');
+    requireStaff(request, 'chat.view');
     const { id } = idParams.parse(request.params);
     const chat = await chats.get(id);
     if (!chat) throw new ApiError(404, 'not_found', 'This conversation doesn’t exist.');
@@ -154,8 +155,11 @@ export const chatRoutes: FastifyPluginAsync<Options> = async (app, { chats, hub,
   app.get('/admin/chats/ws', { websocket: true }, (socket, request) => {
     if (!originAllowed(request)) return socket.close(4403, 'origin');
     let staffName: string;
+    let canReply: boolean;
     try {
-      staffName = requireStaff(request, 'chat.reply').name;
+      const staff = requireStaff(request, 'chat.view');
+      staffName = staff.name;
+      canReply = can(staff.role, 'chat.reply');
     } catch {
       return socket.close(4401, 'not signed in');
     }
@@ -163,7 +167,7 @@ export const chatRoutes: FastifyPluginAsync<Options> = async (app, { chats, hub,
     socket.on('message', (raw) => {
       try {
         const event = JSON.parse(String(raw)) as { type?: string; conversationId?: number };
-        if (event.type === 'typing' && typeof event.conversationId === 'number') {
+        if (canReply && event.type === 'typing' && typeof event.conversationId === 'number') {
           hub.toConversation(event.conversationId, { type: 'typing', conversationId: event.conversationId, from: 'staff', name: staffName.split(' ')[0] });
         }
       } catch {

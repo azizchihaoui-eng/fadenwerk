@@ -4,7 +4,8 @@ import { ORDER_STATUSES, SALES_CHANNELS, type OrderStatus } from './orders';
 
 // ---------- Roles & permissions ----------
 
-export const STAFF_ROLES = ['admin', 'support', 'warehouse'] as const;
+/** viewer: a read-only guest account (e.g. for a reviewer): sees every page, can't change anything. */
+export const STAFF_ROLES = ['admin', 'support', 'warehouse', 'viewer'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const PERMISSIONS = [
@@ -21,15 +22,20 @@ export const PERMISSIONS = [
   'returns.view',
   'returns.handle', // parcel received, goods inspected (warehouse)
   'returns.decide', // refund or reject (support)
+  'chat.view',
   'chat.reply',
+  'team.view', // who is on the team, and their roles
+  'team.activity', // who signed in when (admin only)
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** What each role may do. The API enforces this; the admin app only hides what you can't use. */
 const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
   admin: PERMISSIONS,
-  support: ['overview.view', 'orders.view', 'orders.cancel', 'customers.view', 'deliveries.view', 'returns.view', 'returns.decide', 'chat.reply'],
-  warehouse: ['orders.view', 'orders.fulfil', 'inventory.view', 'inventory.restock', 'deliveries.view', 'deliveries.scan', 'returns.view', 'returns.handle'],
+  support: ['overview.view', 'orders.view', 'orders.cancel', 'customers.view', 'deliveries.view', 'returns.view', 'returns.decide', 'chat.view', 'chat.reply', 'team.view'],
+  warehouse: ['orders.view', 'orders.fulfil', 'inventory.view', 'inventory.restock', 'deliveries.view', 'deliveries.scan', 'returns.view', 'returns.handle', 'team.view'],
+  // Every page, nothing that changes data, and not the sign-in activity
+  viewer: ['overview.view', 'orders.view', 'inventory.view', 'customers.view', 'audit.view', 'deliveries.view', 'returns.view', 'chat.view', 'team.view'],
 };
 
 export function isStaffRole(role: string): role is StaffRole {

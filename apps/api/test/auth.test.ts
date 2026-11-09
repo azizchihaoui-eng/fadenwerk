@@ -68,6 +68,7 @@ describe('auth routes', () => {
   const users = {
     findByEmail: vi.fn<UserRepository['findByEmail']>(async () => null),
     create: vi.fn<UserRepository['create']>(async ({ name, email }) => ({ id: 9, name, email, role: 'customer' as const })),
+    recordLogin: vi.fn<UserRepository['recordLogin']>(async () => {}),
   };
   const carts = {
     getCart: vi.fn(async () => EMPTY_CART),

@@ -39,18 +39,24 @@ const navLabels = () => {
 describe('Shell navigation by role', () => {
   it('shows admins every section', () => {
     withStaff('admin', <Shell />);
-    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Inventory', 'Customers', 'Audit log']);
+    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Inventory', 'Customers', 'Team', 'Audit log']);
     expect(screen.getByText('Admin')).toBeInTheDocument();
   });
 
   it('shows the warehouse fulfilment: orders, deliveries, returns, inventory, but no chat', () => {
     withStaff('warehouse', <Shell />);
-    expect(navLabels()).toEqual(['Orders', 'Deliveries', 'Returns', 'Inventory']);
+    expect(navLabels()).toEqual(['Orders', 'Deliveries', 'Returns', 'Inventory', 'Team']);
   });
 
   it('shows support the customer-facing sections, including chat', () => {
     withStaff('support', <Shell />);
-    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Customers']);
+    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Customers', 'Team']);
+  });
+
+  it('shows a read-only reviewer every section, with a read-only badge', () => {
+    withStaff('viewer', <Shell />);
+    expect(navLabels()).toEqual(['Overview', 'Orders', 'Deliveries', 'Returns', 'Chat', 'Inventory', 'Customers', 'Team', 'Audit log']);
+    expect(screen.getByTitle(/changes are switched off/).textContent).toBe('Read only');
   });
 
   it('counts unread chats in the nav, with a text label for screen readers', () => {

@@ -866,3 +866,35 @@
   padding-top: 4px;
   text-align: right;
 }
+
+// ---------- Team ----------
+.teamCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+
+  b {
+    font-size: 1.25rem;
+  }
+}
+
+.role_admin {
+  color: var(--a-waid);
+  background: var(--a-waid-tint);
+}
+
+.role_support {
+  color: var(--a-success);
+  background: color-mix(in srgb, var(--a-success) 10%, var(--a-surface));
+}
+
+.role_warehouse {
+  color: var(--a-warning);
+  background: color-mix(in srgb, var(--a-warning) 14%, var(--a-surface));
+}
+
+.role_viewer {
+  color: var(--a-ink-muted);
+  background: var(--a-bg);
+}

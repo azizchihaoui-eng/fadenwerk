@@ -278,6 +278,9 @@ export const STAFF = [
   { name: 'Tobias Reuter', email: 'tobias@fadenwerk.example', role: 'support' },
   { name: 'Ayla Demir', email: 'ayla@fadenwerk.example', role: 'support' },
   { name: 'Jan Kowalski', email: 'jan@fadenwerk.example', role: 'warehouse' },
+  // The shop owner, and a read-only account to hand to reviewers
+  { name: 'Aziz Chihaoui', email: 'aziz@fadenwerk.example', role: 'admin' },
+  { name: 'Guest reviewer', email: 'reviewer@fadenwerk.example', role: 'viewer' },
 ] as const;
 
 /** Invented carriers; tracking is simulated (no real carrier integration in v1). */

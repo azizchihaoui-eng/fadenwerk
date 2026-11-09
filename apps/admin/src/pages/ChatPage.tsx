@@ -7,7 +7,7 @@ import { BackLink, Button, cx, EmptyState, ErrorState, PageHeader, SkeletonRows,
 import { api, post } from '@/lib/api';
 import { fillTemplate, sendTyping, useCustomerTyping } from '@/lib/chat';
 import { date, money } from '@/lib/format';
-import { useStaff } from '@/lib/staff';
+import { useCan, useStaff } from '@/lib/staff';
 import type { OrderStatus } from '@fadenwerk/shared';
 import ui from '@/components/ui.module.scss';
 import styles from './chat.module.scss';
@@ -99,6 +99,7 @@ function Conversation({ id, filter }: { id: number; filter: ChatFilter }) {
   const client = useQueryClient();
   const navigate = useNavigate();
   const { data: me } = useStaff();
+  const canReply = useCan()('chat.reply'); // read-only viewers see the conversation, nothing more
   const typing = useCustomerTyping(id);
   const query = useQuery({ queryKey: ['chat', id], queryFn: () => api<StaffChatDetail>(`/admin/chats/${id}`) });
   const chat = query.data;
@@ -112,7 +113,7 @@ function Conversation({ id, filter }: { id: number; filter: ChatFilter }) {
   // Opening a conversation marks the customer's messages as read
   const unread = chat?.unread ?? 0;
   useEffect(() => {
-    if (unread === 0) return;
+    if (unread === 0 || !canReply) return;
     void post(`/admin/chats/${id}/read`).then(refreshLists);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, unread]);
@@ -158,29 +159,31 @@ function Conversation({ id, filter }: { id: number; filter: ChatFilter }) {
               {chat.assignedTo ? `Assigned to ${mine ? 'you' : chat.assignedTo.name}` : 'Nobody assigned yet'}
             </p>
           </div>
-          <div className={styles.threadActions}>
-            {!mine && chat.status === 'open' ? (
-              <Button size="sm" onClick={() => assign.mutate(me!.id)} disabled={assign.isPending}>
-                Assign to me
+          {canReply ? (
+            <div className={styles.threadActions}>
+              {!mine && chat.status === 'open' ? (
+                <Button size="sm" onClick={() => assign.mutate(me!.id)} disabled={assign.isPending}>
+                  Assign to me
+                </Button>
+              ) : null}
+              {mine && chat.status === 'open' ? (
+                <Button size="sm" variant="ghost" onClick={() => assign.mutate(null)} disabled={assign.isPending}>
+                  Unassign
+                </Button>
+              ) : null}
+              <Button
+                size="sm"
+                variant={chat.status === 'open' ? 'secondary' : 'primary'}
+                onClick={() => {
+                  setStatus.mutate(chat.status === 'open' ? 'closed' : 'open');
+                  if (chat.status === 'open' && filter !== 'closed') navigate(back);
+                }}
+                disabled={setStatus.isPending}
+              >
+                {chat.status === 'open' ? 'Close chat' : 'Reopen'}
               </Button>
-            ) : null}
-            {mine && chat.status === 'open' ? (
-              <Button size="sm" variant="ghost" onClick={() => assign.mutate(null)} disabled={assign.isPending}>
-                Unassign
-              </Button>
-            ) : null}
-            <Button
-              size="sm"
-              variant={chat.status === 'open' ? 'secondary' : 'primary'}
-              onClick={() => {
-                setStatus.mutate(chat.status === 'open' ? 'closed' : 'open');
-                if (chat.status === 'open' && filter !== 'closed') navigate(back);
-              }}
-              disabled={setStatus.isPending}
-            >
-              {chat.status === 'open' ? 'Close chat' : 'Reopen'}
-            </Button>
-          </div>
+            </div>
+          ) : null}
         </header>
 
         <div ref={logRef} className={styles.log} role="log" aria-live="polite" aria-label={`Messages with ${chat.customerName}`} tabIndex={0}>
@@ -195,7 +198,9 @@ function Conversation({ id, filter }: { id: number; filter: ChatFilter }) {
           </ol>
         </div>
 
-        {chat.status === 'open' ? (
+        {!canReply ? (
+          <p className={styles.closedNote}>Read-only access: you can follow conversations but not reply.</p>
+        ) : chat.status === 'open' ? (
           <Composer chat={chat} onSent={refreshLists} />
         ) : (
           <p className={styles.closedNote}>This chat is closed. Reopen it to reply.</p>

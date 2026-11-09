@@ -45,4 +45,4 @@ export function useSignOut() {
   });
 }
 
-export const ROLE_LABEL: Record<StaffUser['role'], string> = { admin: 'Admin', support: 'Support', warehouse: 'Warehouse' };
+export const ROLE_LABEL: Record<StaffUser['role'], string> = { admin: 'Admin', support: 'Support', warehouse: 'Warehouse', viewer: 'Read only' };

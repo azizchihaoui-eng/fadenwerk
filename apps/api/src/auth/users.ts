@@ -5,6 +5,8 @@ import { ApiError } from '../errors';
 export interface UserRepository {
   findByEmail(email: string): Promise<(SessionUser & { passwordHash: string | null }) | null>;
   create(input: { name: string; email: string; passwordHash: string }): Promise<SessionUser>;
+  /** Remembers when someone last signed in (shown to admins on the Team page). */
+  recordLogin(userId: number): Promise<void>;
 }
 
 export function createUserRepository(db: Queryable): UserRepository {
@@ -16,6 +18,10 @@ export function createUserRepository(db: Queryable): UserRepository {
       );
       const row = rows[0];
       return row ? { id: row.id, name: row.name, email: row.email, role: row.role, passwordHash: row.password_hash } : null;
+    },
+
+    async recordLogin(userId) {
+      await db.query('update users set last_login_at = now() where id = $1', [userId]);
     },
 
     async create({ name, email, passwordHash }) {

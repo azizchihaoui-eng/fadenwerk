@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Layers, LayoutGrid, LogOut, Menu, MessageSquare, Monitor, Moon, Package, RotateCcw, ScrollText, Search, Sun, Truck, Users, X, type LucideIcon } from 'lucide-react';
+import { Layers, LayoutGrid, LogOut, Menu, MessageSquare, Monitor, Moon, Package, RotateCcw, ScrollText, Search, Sun, Truck, Users, UsersRound, X, type LucideIcon } from 'lucide-react';
 import type { Permission } from '@fadenwerk/shared';
 import { useChatLive, useUnreadChats } from '@/lib/chat';
 import { ROLE_LABEL, useCan, useSignOut, useStaff } from '@/lib/staff';
@@ -13,9 +13,10 @@ const NAV: Array<{ to: string; label: string; icon: LucideIcon; permission: Perm
   { to: '/orders', label: 'Orders', icon: Package, permission: 'orders.view' },
   { to: '/deliveries', label: 'Deliveries', icon: Truck, permission: 'deliveries.view' },
   { to: '/returns', label: 'Returns', icon: RotateCcw, permission: 'returns.view' },
-  { to: '/chat', label: 'Chat', icon: MessageSquare, permission: 'chat.reply' },
+  { to: '/chat', label: 'Chat', icon: MessageSquare, permission: 'chat.view' },
   { to: '/inventory', label: 'Inventory', icon: Layers, permission: 'inventory.view' },
   { to: '/customers', label: 'Customers', icon: Users, permission: 'customers.view' },
+  { to: '/team', label: 'Team', icon: UsersRound, permission: 'team.view' },
   { to: '/audit', label: 'Audit log', icon: ScrollText, permission: 'audit.view' },
 ];
 
@@ -140,6 +141,11 @@ export function Shell() {
             <span className={cx('care-label', styles.demo)} title="All numbers come from generated demo data">
               Demo data
             </span>
+            {staff?.role === 'viewer' ? (
+              <span className={cx('care-label', styles.demo)} title="You can look at everything; changes are switched off for this account">
+                Read only
+              </span>
+            ) : null}
             <button type="button" className={styles.iconButton} onClick={() => setTheme(next.value)} aria-label={`${current.label}. Switch to ${next.label.toLowerCase()}`}>
               <current.icon size={18} />
             </button>

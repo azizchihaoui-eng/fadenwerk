@@ -14,6 +14,7 @@ import {
   staffLoginSchema,
   statusChangeSchema,
 } from '@fadenwerk/shared';
+import { can } from '@fadenwerk/shared';
 import type { AuditRepository } from '../admin/audit';
 import { writeAudit } from '../admin/audit';
 import type { CustomerRepository } from '../admin/customers';
@@ -59,6 +60,7 @@ export const adminRoutes: FastifyPluginAsync<AdminDeps> = async (app, deps) => {
     await sessions.destroy(request.cookies[STAFF_COOKIE]);
     const { token } = await sessions.create(found.id, request.headers['user-agent']);
     setStaffCookie(reply, token, secureCookies);
+    await users.recordLogin(found.id);
     await writeAudit(db, { actorId: found.id, action: 'staff.signed_in', entityType: 'staff', entityId: String(found.id) });
     return toStaffUser(found);
   });
@@ -127,6 +129,31 @@ export const adminRoutes: FastifyPluginAsync<AdminDeps> = async (app, deps) => {
     const { sku } = z.object({ sku: skuSchema }).parse(request.params);
     const { quantity, note } = restockSchema.parse(request.body ?? {});
     return inventory.restock(sku, quantity, staff, note);
+  });
+
+  // ---------- Team ----------
+  // Everyone in the back office sees who is on the team and their roles.
+  // When each person last signed in, and whether they have an open session, only admins see (team.activity).
+  app.get('/admin/team', async (request) => {
+    const staff = requireStaff(request, 'team.view');
+    const activity = can(staff.role, 'team.activity');
+    const { rows } = await db.query<{ id: number; name: string; email: string; role: string; last_login_at: Date | null; signed_in: boolean }>(
+      `select u.id, u.name, u.email, u.role, u.last_login_at,
+              exists (select 1 from sessions s where s.user_id = u.id and s.expires_at > now()) as signed_in
+       from users u where u.role <> 'customer'
+       order by array_position(array['admin','support','warehouse','viewer']::user_role[], u.role), u.name`,
+    );
+    return {
+      showsActivity: activity,
+      members: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        email: r.email,
+        role: r.role,
+        isYou: r.id === staff.id,
+        ...(activity ? { lastLoginAt: r.last_login_at?.toISOString() ?? null, signedIn: r.signed_in } : {}),
+      })),
+    };
   });
 
   // ---------- Customers ----------

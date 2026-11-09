@@ -16,7 +16,7 @@ covered by unit, integration and end-to-end tests, WCAG 2.2 AA checked on every 
 guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.
 
 **Back office:** http://localhost:5173, password `fadenwerk-staff` for `mara@` (admin), `tobias@` / `ayla@` (support) and
-`jan@` (warehouse) `…@fadenwerk.example`. Each role sees and may do different things. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
+`jan@` (warehouse), plus `aziz@` (admin) and `reviewer@` (read only) `…@fadenwerk.example`. A public deployment sets its own passwords through `SEED_*_PASSWORD` variables. Each role sees and may do different things. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
 
 ## Stack
 
@@ -123,6 +123,7 @@ npm run dev:admin           # http://localhost:5173
 
 - **Roles:** admin (everything); support (overview, orders, cancelling, customers, chat, refunding or rejecting returns);
   warehouse (fulfilling orders, carrier scans, receiving and inspecting returns, stock).
+  **Read only** (`reviewer@`): sees every page, including the chat inbox, but every change is refused by the API and its buttons are hidden.
   The API checks every permission; the app only hides what a role can't use. Staff sign in with their own strict cookie (`fw_staff`).
 - **Overview:** net revenue (after refunds), orders, average order value, conversion (orders ÷ visits) and returns rate. Each is
   compared with the previous period. Also: revenue over time (with the previous period dashed), revenue by channel, return reasons,
@@ -138,6 +139,7 @@ npm run dev:admin           # http://localhost:5173
 - **Chat inbox:** open / mine / unassigned / closed, live updates, typing indicator, read receipts, ready-made answers (type `/` in the
   reply box), assign, close and reopen. Customer details and recent orders sit next to the conversation. Unread count in the nav and the tab title.
 - **Inventory:** stock per SKU as colour × size grids, low-stock and sold-out flags, restock in two clicks.
+- **Team:** members and roles for everyone; when each person last signed in and whether they have an open session for admins only (the API leaves those fields out for other roles).
 - **Customers** with orders, spend and addresses. **Audit log** of every staff change and sign-in.
 - Light by default, dark mode on request; responsive down to phones; pages load on demand.
 
