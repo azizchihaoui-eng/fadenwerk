@@ -29,3 +29,5 @@ next-env.d.ts
 
 # Local copies of deployment logins (never committed)
 secrets/
+# Personal application drafts (not part of the project)
+application/
