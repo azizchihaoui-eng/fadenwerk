@@ -17,6 +17,10 @@ COPY apps/storefront apps/storefront
 # The /api proxy target is written into the build, so pass the in-network API address here.
 ARG API_URL=http://api:4000
 ENV API_URL=$API_URL
+# Public settings baked into the browser bundle (empty = defaults for local Docker)
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
+ARG NEXT_PUBLIC_CHAT_WS_URL=
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_CHAT_WS_URL=$NEXT_PUBLIC_CHAT_WS_URL
 RUN npm run build -w @fadenwerk/storefront
 
 # ---------- run ----------

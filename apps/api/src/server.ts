@@ -10,6 +10,7 @@ const app = await buildApp({
   ...createServices(pool),
   corsOrigins: config.CORS_ORIGINS,
   secureCookies: config.SECURE_COOKIES,
+  trustProxy: config.TRUST_PROXY,
   logger: { level: config.LOG_LEVEL },
 });
 

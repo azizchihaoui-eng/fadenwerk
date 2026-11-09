@@ -62,8 +62,12 @@ export function ChatWidget() {
     let retry: ReturnType<typeof setTimeout>;
     let typingTimer: ReturnType<typeof setTimeout>;
 
-    const connect = () => {
-      const socket = new WebSocket(socketUrl());
+    const connect = async () => {
+      // A one-time ticket from the same-origin API proxy carries the chat cookie across to the socket host
+      const ticket = await apiFetch<{ ticket: string }>('/chat/ws-ticket');
+      if (stopped) return;
+      const url = ticket.ok && typeof ticket.data?.ticket === 'string' ? `${socketUrl()}?ticket=${encodeURIComponent(ticket.data.ticket)}` : socketUrl();
+      const socket = new WebSocket(url);
       socketRef.current = socket;
       socket.onopen = () => {
         attempt = 0;
@@ -91,7 +95,7 @@ export function ChatWidget() {
         retry = setTimeout(connect, Math.min(30_000, 1000 * 2 ** attempt++));
       };
     };
-    connect();
+    void connect();
     return () => {
       stopped = true;
       clearTimeout(retry);

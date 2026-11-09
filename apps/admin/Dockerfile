@@ -14,6 +14,8 @@ RUN npm run build -w @fadenwerk/admin
 
 # ---------- serve ----------
 FROM nginx:1.27-alpine
-COPY apps/admin/nginx.conf /etc/nginx/conf.d/default.conf
+# Rendered to conf.d/default.conf at start-up with API_UPSTREAM filled in (envsubst only touches set variables)
+COPY apps/admin/nginx.conf.template /etc/nginx/templates/default.conf.template
+ENV API_UPSTREAM=http://api:4000
 COPY --from=build /app/apps/admin/dist /usr/share/nginx/html
 EXPOSE 80

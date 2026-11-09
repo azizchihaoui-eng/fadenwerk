@@ -52,6 +52,8 @@ export interface AppDeps {
   hub?: ChatHub;
   /** Set the Secure flag on cookies (true behind HTTPS). */
   secureCookies?: boolean;
+  /** Trust X-Forwarded-For (only behind a proxy that sets it). */
+  trustProxy?: boolean;
   logger?: FastifyServerOptions['logger'];
   /** Requests per minute per IP. */
   rateLimit?: number;
@@ -64,7 +66,7 @@ const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
  * server.ts passes the real Postgres-backed implementations.
  */
 export async function buildApp(deps: AppDeps) {
-  const app = Fastify({ logger: deps.logger ?? false });
+  const app = Fastify({ logger: deps.logger ?? false, trustProxy: deps.trustProxy ?? false });
   const secureCookies = deps.secureCookies ?? false;
 
   await app.register(cookie);

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { can, chatListQuerySchema, chatMessageSchema, startChatSchema, type ChatEvent } from '@fadenwerk/shared';
@@ -74,9 +75,27 @@ export const chatRoutes: FastifyPluginAsync<Options> = async (app, { chats, hub,
     return reply.status(204).send();
   });
 
+  // The shop and the API can live on different hosts (e.g. two run.app addresses), and browsers don't send
+  // the shop's cookies to another host. So the shop first asks for a ticket through its same-origin /api proxy
+  // (where the cookies do arrive), then opens the socket with ?ticket=. Tickets work once, for 60 seconds.
+  const tickets = new Map<string, { conversationId: number; expires: number }>();
+  app.get('/chat/ws-ticket', async (request) => {
+    const conversation = await customerConversation(request);
+    if (!conversation) throw new ApiError(404, 'no_conversation', 'Start a chat first.');
+    const now = Date.now();
+    for (const [key, t] of tickets) if (t.expires < now) tickets.delete(key);
+    const ticket = randomBytes(24).toString('base64url');
+    tickets.set(ticket, { conversationId: conversation.id, expires: now + 60_000 });
+    return { ticket };
+  });
+
   app.get('/chat/ws', { websocket: true }, async (socket, request) => {
     if (!originAllowed(request)) return socket.close(4403, 'origin');
-    const conversation = await customerConversation(request);
+    const ticketId = (request.query as { ticket?: string }).ticket;
+    const ticket = ticketId ? tickets.get(ticketId) : undefined;
+    if (ticketId) tickets.delete(ticketId);
+    const conversation =
+      ticket && ticket.expires > Date.now() ? { id: ticket.conversationId } : ticketId ? null : await customerConversation(request);
     if (!conversation) return socket.close(4404, 'no conversation');
     hub.addCustomer(conversation.id, socket);
     socket.on('message', (raw) => {
