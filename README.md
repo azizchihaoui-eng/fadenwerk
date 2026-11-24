@@ -12,7 +12,7 @@ and audited with [ShopCheck](../shopcheck).
 covered by unit, integration and end-to-end tests, WCAG 2.2 AA checked on every page, ShopCheck score **100/100**
 (see [ShopCheck audit](#shopcheck-audit)).
 
-**Online demo** (until 23 Nov 2026): [fadenwerk-aziz.web.app](https://fadenwerk-aziz.web.app) (shop) · [fadenwerk-office.web.app](https://fadenwerk-office.web.app) (back office), on Google Cloud Run. Logins on request; see [DEPLOY.md](DEPLOY.md).
+**Online demo** (until 8 Dec 2026): [fadenwerk-aziz.web.app](https://fadenwerk-aziz.web.app) (shop) · [fadenwerk-office.web.app](https://fadenwerk-office.web.app) (back office), on Google Cloud Run. Logins on request; see [DEPLOY.md](DEPLOY.md).
 
 **Try it:** sign in as the demo customer `demo@fadenwerk.example` / `fadenwerk-demo` (invented order history), or check out as a
 guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.

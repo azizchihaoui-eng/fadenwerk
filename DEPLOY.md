@@ -2,7 +2,7 @@
 
 Runs in Aziz's **personal** Google Cloud project `fadenwerk-demo-110967` (account chihaouiaziz10@gmail.com,
 paid from the credit), region Frankfurt (`europe-west3`). Never the ISTARI work account: every command below
-uses the separate gcloud configuration `personal`. Planned for two weeks; it shuts itself down on **23 Nov 2026, 09:00**.
+uses the separate gcloud configuration `personal`. Planned for two weeks; it shuts itself down on **8 Dec 2026, 09:00**.
 
 | | URL |
 | --- | --- |
@@ -86,7 +86,7 @@ The API applies database migrations when it starts.
 
 ## Shutdown (day 14) and teardown
 
-Cloud Scheduler jobs on 23 Nov 2026 (Europe/Berlin): `fadenwerk-stop-db` (09:00, stops the database, data kept)
+Cloud Scheduler jobs on 8 Dec 2026 (Europe/Berlin): `fadenwerk-stop-db` (09:00, stops the database, data kept)
 and `fadenwerk-delete-{api,shop,office}` (09:05, delete the services; images stay). After that the project costs
 almost nothing.
 
