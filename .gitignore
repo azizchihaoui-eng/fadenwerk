@@ -31,3 +31,7 @@ next-env.d.ts
 secrets/
 # Personal application drafts (not part of the project)
 application/
+
+# Internal working notes, kept local
+CLAUDE.md
+DESIGN.md

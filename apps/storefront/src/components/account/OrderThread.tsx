@@ -23,7 +23,7 @@ const dateTime = (iso: string) =>
 const dateOnly = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /**
- * The thread from DESIGN.md: solid where the order has been, dashed where it is still going.
+ * The order thread: solid where the order has been, dashed where it is still going.
  * Same visual language as the checkout stepper.
  */
 export function OrderThread({ order }: { order: OrderDetail }) {

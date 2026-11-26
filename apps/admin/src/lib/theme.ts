@@ -12,7 +12,7 @@ function read(): Theme {
   }
 }
 
-/** Light by default, follows the OS when set to "system", or forced light/dark (DESIGN.md §3.2). */
+/** Light by default, follows the OS when set to "system", or forced light/dark. */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(read);
   useEffect(() => {

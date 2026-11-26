@@ -10,7 +10,7 @@ interface PriceProps {
   className?: string;
 }
 
-/** Sale prices: ink price, struck-through original, blue care-label discount. Never red (DESIGN.md §3.1). */
+/** Sale prices: ink price, struck-through original, blue care-label discount. Never red. */
 export function Price({ price, compareAt, discountPercent, size = 'default', className }: PriceProps) {
   const onSale = compareAt != null && compareAt > price;
   return (

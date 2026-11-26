@@ -14,7 +14,7 @@ export function periodRange(period: OverviewPeriod, now: Date) {
 
 /**
  * Net revenue: orders that still count (not cancelled, not fully refunded), minus partial refunds from returns.
- * Refunds therefore lower revenue, as CLAUDE.md asks.
+ * Refunds therefore lower revenue.
  */
 const NET_REVENUE = `
   o.total_cents - coalesce((select sum(r.refund_cents) from returns r where r.order_id = o.id and r.status = 'refunded'), 0)`;

@@ -1,7 +1,7 @@
 import type { AuditEntry, Paged } from '@fadenwerk/shared';
 import type { Queryable } from '@fadenwerk/db';
 
-/** Every staff change writes one of these (CLAUDE.md §4). Pass the transaction's client to keep them atomic. */
+/** Every staff change writes one of these. Pass the transaction's client to keep them atomic. */
 export async function writeAudit(
   db: Queryable,
   entry: { actorId: number | null; action: string; entityType: 'order' | 'variant' | 'staff' | 'return' | 'shipment' | 'chat'; entityId: string; data?: Record<string, unknown> },

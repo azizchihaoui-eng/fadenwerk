@@ -18,7 +18,7 @@ covered by unit, integration and end-to-end tests, WCAG 2.2 AA checked on every 
 guest with the test card `4242 4242 4242 4242` (any future date, any CVC). `4000 0000 0000 0002` is declined.
 
 **Back office:** http://localhost:5173, password `fadenwerk-staff` for `mara@` (admin), `tobias@` / `ayla@` (support) and
-`jan@` (warehouse), plus `aziz@` (admin) and `reviewer@` (read only) `…@fadenwerk.example`. A public deployment sets its own passwords through `SEED_*_PASSWORD` variables. Each role sees and may do different things. See [CLAUDE.md](CLAUDE.md) for the plan and [DESIGN.md](DESIGN.md) for the design system.
+`jan@` (warehouse), plus `aziz@` (admin) and `reviewer@` (read only) `…@fadenwerk.example`. A public deployment sets its own passwords through `SEED_*_PASSWORD` variables. Each role sees and may do different things.
 
 ## Stack
 

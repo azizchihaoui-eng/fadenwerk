@@ -28,7 +28,7 @@ import {
   X,
 } from 'lucide-react';
 
-/** Lucide icons at the 1.5px stroke from DESIGN.md. Decorative by default (aria-hidden). */
+/** Lucide icons at a 1.5px stroke. Decorative by default (aria-hidden). */
 function make(Icon: LucideIcon) {
   function Wrapped({ size = 20, strokeWidth = 1.5, ...props }: LucideProps) {
     return <Icon size={size} strokeWidth={strokeWidth} aria-hidden="true" focusable="false" {...props} />;

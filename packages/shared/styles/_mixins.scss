@@ -1,4 +1,4 @@
-// Small, reusable patterns from DESIGN.md.
+// Small, reusable style patterns.
 
 /// The thread: a visible 2px focus ring in Waid blue. Never remove focus styles.
 @mixin focus-ring($color: var(--c-waid, var(--a-waid)), $offset: 3px) {

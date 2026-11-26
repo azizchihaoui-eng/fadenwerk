@@ -1,8 +1,7 @@
 # Online demo on Google Cloud
 
-Runs in Aziz's **personal** Google Cloud project `fadenwerk-demo-110967` (account chihaouiaziz10@gmail.com,
-paid from the credit), region Frankfurt (`europe-west3`). Never the ISTARI work account: every command below
-uses the separate gcloud configuration `personal`. Planned for two weeks; it shuts itself down on **8 Dec 2026, 09:00**.
+Runs on Google Cloud in the project `fadenwerk-demo-110967`, region Frankfurt (`europe-west3`), through a
+separate gcloud configuration `personal`. Planned for two weeks; it shuts itself down on **8 Dec 2026, 09:00**.
 
 | | URL |
 | --- | --- |
@@ -69,7 +68,7 @@ gcloud secrets versions access latest --secret=fadenwerk-customer-password   # d
 ## Deploying an update
 
 ```bash
-export CLOUDSDK_ACTIVE_CONFIG_NAME=personal   # check: gcloud config get account → chihaouiaziz10@gmail.com
+export CLOUDSDK_ACTIVE_CONFIG_NAME=personal
 P=fadenwerk-demo-110967; N=203535898241; R=europe-west3
 API=https://fadenwerk-api-$N.$R.run.app; SHOP=https://fadenwerk-shop-$N.$R.run.app
 gcloud builds submit --config deploy/cloudbuild.yaml --region=$R --substitutions=_APP=api .
